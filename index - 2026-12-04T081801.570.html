@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netball Team Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach's clipboard, quick to use on a phone at the court side
+   IDEA: the team bib bag — every player is a bib with her position letters, and the court map is the bib board
+   PICTURE: the roster of bibs, the draggable court map, the live boards themselves
+   COLOUR and TYPE: court blue band, white ground, coral bib accent; Barlow Condensed (scoreboard lettering) + Inter
+   LAYOUT: blue header band with team + sign out, scrolling tab row, one calm column of cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--card:light-dark(#f3f5fb,#151e45);--line:light-dark(#dde2ef,#26316a);--ink:light-dark(#121a33,#eef1fb);--mut:light-dark(#5a6488,#a5aed3);--court:#5b93df;--courtd:#1c2369;--navy:#1c2369;--court2:light-dark(#e6effb,#1c2a63);--red:#a1302f;--gold:#f0c942;--bib:#a1302f;--ok:#1f9d55;--may:#e0a800;--bad:#d93a2b;--none:light-dark(#b8bfd6,#4a5488);--lnk:light-dark(#1c2369,#a9c8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,44px)}h2{font-size:28px;margin:6px 0 12px}h3{font-size:21px;margin-bottom:6px}
+header{background:var(--court);color:var(--navy);padding:18px max(5vw,16px) 0;position:relative;overflow:hidden}
+.bolt{position:absolute;top:0;right:0;height:100%;width:clamp(70px,12vw,130px);pointer-events:none}
+.top,nav,.vals{position:relative;padding-right:clamp(56px,10vw,120px)}
+.vals{max-width:980px;margin:0 auto;padding-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;font-weight:600}
+.vals span+span::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:10px;vertical-align:2px}
+.vals i{font-style:italic}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{flex:none;width:58px;height:64px;border-radius:12px;background:#fff;padding:3px;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.logo img{width:100%;height:100%;object-fit:contain}
+
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:980px;margin:auto;padding-bottom:10px}
+.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+.out{border:1.5px solid var(--navy);background:rgba(255,255,255,.35);color:var(--navy);font:600 13px Inter;padding:4px 12px;border-radius:99px;min-height:32px;cursor:pointer}
+.vals .hdr{margin-left:auto}.vals .hdr::before{display:none!important}.vals .hdr:empty{display:none}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:980px;margin:0 auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:none;color:var(--navy);opacity:.8;font:600 15px Inter;padding:12px 13px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+nav button.on{opacity:1;border-color:#fff}
+[hidden]{display:none!important}
+main{max-width:980px;margin:auto;padding:20px max(4vw,14px) 40px}
+.note .b.lnk{min-height:32px;padding:4px 0;font-size:13px}
+.note{font-size:13px;color:var(--mut);background:var(--court2);border-radius:10px;padding:8px 12px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.bib{flex:none;display:grid;place-items:center;width:46px;height:52px;border-radius:12px 12px 16px 16px;background:var(--bib);color:#fff;font:700 19px "Barlow Condensed",sans-serif;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
+.bib.s{width:36px;height:40px;font-size:15px}
+.pcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;color:inherit;font:inherit;cursor:pointer;flex-wrap:wrap}
+.pcard:hover{border-color:var(--court)}
+.pn{flex:1 1 120px;display:flex;flex-direction:column}.pn small,.mut{color:var(--mut);font-size:13px}
+.minis{display:flex;gap:6px;width:100%}
+.mini{flex:1;background:var(--bg);border-radius:10px;padding:6px 8px;font-weight:600;font-size:15px}
+.mini i{display:block;font-style:normal;font-weight:500;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+button.b,.seg button{font:600 15px Inter;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--courtd);border-color:var(--courtd);color:#fff}
+button.b.on{background:var(--ok);border-color:var(--ok);color:#fff}
+button.b.lnk{border:0;background:none;color:var(--lnk);padding:8px 4px}
+button.b.x{border:0;background:none;color:var(--mut);padding:4px 10px;min-height:36px}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.seg button{padding:8px 11px}
+.seg button.on{background:var(--courtd);color:#fff;border-color:var(--courtd)}
+.seg.big{display:flex}.seg.big button{flex:1;font-size:16px;padding:8px 6px;white-space:nowrap}
+.seg .g.on{background:var(--ok);border-color:var(--ok)}.seg .y.on{background:var(--may);border-color:var(--may);color:#221a00}.seg .r.on{background:var(--bad);border-color:var(--bad)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:1.3}
+input::-webkit-date-and-time-value{text-align:left}
+input,select,textarea{font:16px Inter;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+label input,label select,label textarea{margin-top:4px}
+label.ck{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;margin:3px 3px 0 0;cursor:pointer}
+label.ck input{width:20px;height:20px;min-height:0;margin:0}
+:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.stackf{display:grid;gap:12px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form>*,.f2>*,.stackf>*{min-width:0}
+.full{grid-column:1/-1}
+.att{border-left:6px solid var(--none)}
+.att.P{border-left-color:var(--court)}.att.valid{border-left-color:var(--ok)}.att.maybe{border-left-color:var(--may)}.att.invalid{border-left-color:var(--bad)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--none);vertical-align:-1px}
+.dot.P{background:var(--court)}.dot.valid{background:var(--ok)}.dot.maybe{background:var(--may)}.dot.invalid{background:var(--bad)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);white-space:nowrap}
+.tag.valid,.tag.hi{background:var(--ok);color:#fff}.tag.maybe,.tag.md{background:var(--may);color:#221a00}.tag.invalid,.tag.lo{background:var(--bad);color:#fff}.tag.bl{background:var(--courtd);color:#fff}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sum span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;flex:1 1 80px}.bar i{display:block;height:100%;background:var(--court)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.chips button{flex:none}
+.rate{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:6px 10px;align-items:center;margin:10px 0}
+.rate .seg button{min-width:44px;padding:8px}
+.pill{display:inline-flex;gap:6px;align-items:center;border-radius:10px;padding:6px 10px;font-size:14px;background:var(--bg);border:1px solid var(--line);margin:3px 3px 0 0}
+.pill.full{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.pill.part{border-color:var(--may);background:color-mix(in srgb,var(--may) 16%,var(--bg))}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-of-type{border-top:0}
+.item p{margin:4px 0 0}
+.work{border-left:5px solid var(--bib);background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.done{text-decoration:line-through;color:var(--mut)}
+.courtwrap{max-width:440px;margin:0 auto}
+svg.court{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.court .surf{fill:#4f8ad6}.court .cl{fill:none;stroke:#fff;stroke-width:3;opacity:.85}
+.court .ln{stroke:#fff;stroke-width:2;stroke-dasharray:6 6;opacity:.75}.court .ln.mn{stroke:var(--bib);stroke-width:4;stroke-dasharray:none;opacity:1}
+.court .pn circle{fill:#fff;stroke:#1c2369;stroke-width:3}.court .pn text{font:700 22px "Barlow Condensed",sans-serif;fill:#1c2369;text-anchor:middle}
+.court .plb rect{fill:var(--bib);stroke:#fff;stroke-width:2.5}.court .plb text{font:600 15px Inter,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.court .plb{cursor:grab;touch-action:none}.court .pn{cursor:pointer}
+.court .plb.sel rect{fill:#fff}.court .plb.sel text{fill:var(--bib)}
+.court .dim{opacity:.18}
+/* workouts */
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:8px;margin-top:10px}
+.wk select{padding:8px 10px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;line-height:1.3;overflow:hidden}
+.day b{display:block;font-size:13px}.day span{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day.now{background:var(--courtd);border-color:var(--courtd);color:#fff}.day.now span{color:#fff}
+.exr{border-left:5px solid var(--none);background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.exr.ok{border-left-color:var(--ok)}.exr.part{border-left-color:var(--may)}
+.gi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}.gi label.ck{width:100%}
+.f3{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.chips{position:relative}nav{position:relative}
+.goal{font-size:13px;font-weight:600;background:var(--court2);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;border-left:5px solid var(--none);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:8px}
+.prow.up{border-left-color:var(--ok)}.prow.same{border-left-color:var(--may)}.prow.down{border-left-color:var(--bad)}
+.prow small{display:block;color:var(--mut);font-size:12px}.prow .ft{white-space:nowrap;font-size:14px}.prow .tag{grid-column:1/-1;justify-self:start}
+/* trials scoring */
+.tsbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.tsbar .chips{margin:8px 0 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.srow{display:grid;grid-template-columns:2.7em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .nm{border:0;background:none;color:inherit;font:600 15px Inter;text-align:left;padding:8px 0;min-height:40px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.mseg{display:flex;gap:3px}.mseg button{width:38px;min-height:40px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter;cursor:pointer}
+.mseg button.on{background:var(--courtd);border-color:var(--courtd);color:#fff}
+.shade{position:fixed;inset:0;background:rgba(8,14,40,.45);z-index:7}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:86vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px max(4vw,14px) 24px;box-shadow:0 -8px 30px rgba(0,0,0,.25);max-width:720px;margin:0 auto}
+.copy{white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+.err{color:var(--bad);font-size:14px;font-weight:600}
+.login{max-width:440px;margin:10px auto}
+@media(prefers-reduced-motion:reduce){/* trials scoring */
+.tsbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.tsbar .chips{margin:8px 0 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.srow{display:grid;grid-template-columns:2.7em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .nm{border:0;background:none;color:inherit;font:600 15px Inter;text-align:left;padding:8px 0;min-height:40px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .nm small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.mseg{display:flex;gap:3px}.mseg button{width:38px;min-height:40px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter;cursor:pointer}
+.mseg button.on{background:var(--courtd);border-color:var(--courtd);color:#fff}
+.shade{position:fixed;inset:0;background:rgba(8,14,40,.45);z-index:7}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:86vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px max(4vw,14px) 24px;box-shadow:0 -8px 30px rgba(0,0,0,.25);max-width:720px;margin:0 auto}
+.copy{white-space:nowrap}
+#toast{transition:none}}
+@media(max-width:600px){table{font-size:14px}.rate{grid-template-columns:1fr}th,td{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand"><div class="logo" id="logo"></div><div><h1>Netball Team Book</h1><p id="sub">Attendance, fitness, mindset, workouts and trials</p></div></div></div>
+  <div class="vals" aria-label="School values"><span>Christian values</span><span>Integrity</span><span>Respect</span><span>Discipline &amp; work ethic</span><span><i>Kennis Verlig</i></span><span id="hdr" class="hdr"></span></div>
+  <svg class="bolt" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><polyline points="58,0 98,25 58,50 98,75 58,100 98,125 58,150 98,175 58,200 98,225 58,250 98,275 58,300" fill="none" stroke="#1c2369" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="30,0 70,25 30,50 70,75 30,100 70,125 30,150 70,175 30,200 70,225 30,250 70,275 30,300" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+  <nav id="tabs" data-keep="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<script>
+{
+
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=ds(new Date());
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const nice=s=>pd(s).toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short'});
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ds(d)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const first=n=>String(n).split(' ')[0];
+const POS={GS:['Goal Shooter','Doelskut'],GA:['Goal Attack','Doelaanval'],WA:['Wing Attack','Vleuelaanval'],C:['Centre','Senter'],WD:['Wing Defence','Vleuelverdediging'],GD:['Goal Defence','Doelverdediging'],GK:['Goal Keeper','Doelwagter']};
+const PK=Object.keys(POS);
+const posName=k=>POS[k]?`${POS[k][0]} · ${POS[k][1]}`:k;
+const GROUPS={Shooters:['GS','GA'],Attackers:['GS','GA','WA'],'Centre court':['WA','C','WD'],Defenders:['WD','GD','GK'],Keepers:['GD','GK']};
+const SPOTS={GS:[200,80],GA:[118,215],WA:[290,310],C:[200,400],WD:[110,490],GD:[282,590],GK:[200,720]};
+const CATS=[['eff','Effort','Works hard, gives everything'],['mind','Mindset','Positive, wants to be there'],['team','Team spirit','Encourages and helps others'],['focus','Focus','Listens, no walking around']];
+const VERD={valid:'Valid',maybe:'Unsure',invalid:'Invalid'};
+const UNITS={mmss:'min:sec',s:'seconds',reps:'reps',cm:'cm',m:'metres',level:'level',goals:'goals'};
+const XTYPES=['Gym','Run','Strength','Mobility / stretching','Sport / match','Other'];
+
+const TEST_DIST={'1 km run':1000,'100 m sprint':100,'5 m sprint':5,'10 m sprint':10};
+const BASE_TESTS=[['1 km run','mmss',1],['100 m sprint','s',1],['Push-ups in 1 min','reps',0],['Dips','reps',0],['Squat jump','reps',0],['Chest pass','reps',0],['Shoulder pass','reps',0],['Plank','mmss',0],['5-0-5 (10 m sprint, turn, 5 m sprint)','s',1],['GS/GA accuracy','goals',0],['Standing broad jump','cm',0],['Vertical jump','cm',0],['5 m sprint','s',1],['10 m sprint','s',1],['Yo-yo (20 m sprints)','level',0]];
+const defTests=()=>BASE_TESTS.map(([name,unit,low],i)=>({id:'t'+(i+1),name,unit,low:!!low,dist:TEST_DIST[name]||null}));
+const defCrit=()=>['Footwork','Catching','Passing','Getting free / movement','Defending','Shooting','Attitude'].map((name,i)=>({id:'c'+(i+1),name}));
+const newTeam=(name,pass)=>({id:uid(),name,pass,players:[],att:{},tests:defTests(),res:[],shared:{},rate:[],ex:[],logs:[],extra:[],notes:[],goals:[],map:{},types:['Strength','Speed','Mobility'],lib:defLib(),plans:[],trial:{crit:defCrit(),sc:{},gen:{}}});
+
+function sees(e,p){const a=e.aud||{all:true};return a.all||(a.pids||[]).includes(p.id)||(a.groups||[]).some(g=>(GROUPS[g]||[]).includes(p.pos))}
+const audLabel=e=>{const a=e.aud||{all:true};if(a.all)return 'Whole team';const S=tm();const bits=[...(a.groups||[]).map(g=>`${g} (${GROUPS[g].join(', ')})`),...(a.pids||[]).map(id=>first(S.players.find(p=>p.id===id)?.name||'?'))];return bits.join(' · ')||'Nobody yet'};
+
+const st={mode:null,lmode:'coach',team:null,me:null,tab:'team',prof:null,attDate:today,tid:'t1',week:monday(today),ddate:today,err:'',adminOk:false,sel:null,tview:'score',tr:0,tc:null,sheet:null};
+
+const tm=()=>CUR&&CUR.S;
+const P=id=>tm().players.find(p=>p.id===id);
+const bib=(p,s)=>`<span class="bib${s?' s':''}" aria-hidden="true">${esc(p.pos)}</span>`;
+const fmt=(t,v)=>v==null?'–':t.unit==='mmss'?`${Math.floor(v/60)}:${pad(Math.round(v%60))}`:t.unit==='s'?`${v} s`:`${v} ${t.unit}`;
+const parse=(t,s)=>{s=String(s).trim();if(!s)return null;if(t.unit==='mmss'&&s.includes(':')){const[m,x]=s.split(':').map(Number);return m*60+x}const n=Number(s.replace(',','.'));return isNaN(n)?null:n};
+function attOf(S,pid){let p=0,t=0;for(const d in S.att){const r=S.att[d][pid];if(!r||!r.st)continue;t++;if(r.st==='P')p++}return{p,t,pct:t?Math.round(p/t*100):null}}
+const avg=r=>r?CATS.reduce((a,[k])=>a+(r[k]||0),0)/CATS.length:null;
+const lastRate=(S,pid)=>S.rate.filter(r=>r.pid===pid).sort((a,b)=>b.week.localeCompare(a.week))[0];
+const lvl=v=>v==null?'':v>=4?'hi':v>=3?'md':'lo';
+const results=(S,pid,tid)=>S.res.filter(r=>r.pid===pid&&r.tid===tid).sort((a,b)=>a.date.localeCompare(b.date));
+const best=(t,rs)=>rs.length?rs.reduce((b,r)=>(t.low?r.val<b.val:r.val>b.val)?r:b):null;
+const logOf=(S,did,pid,date)=>S.logs.find(l=>l.did===did&&l.pid===pid&&l.date===date);
+const WD=[['1','Mon'],['2','Tue'],['3','Wed'],['4','Thu'],['5','Fri'],['6','Sat'],['0','Sun']];
+const LIB0=[['Strength','Squats',3,'sets of 12'],['Strength','Lunges',3,'sets of 10 each leg'],['Strength','Push-ups',3,'sets of 10'],['Strength','Dips',3,'sets of 10'],['Strength','Plank',3,'holds of 30 s'],['Strength','Glute bridges',3,'sets of 15'],['Strength','Calf raises',3,'sets of 20'],
+ ['Speed','5 m sprints',6,'sprints'],['Speed','10 m sprints',6,'sprints'],['Speed','5-0-5 turns',5,'reps'],['Speed','Squat jumps',3,'sets of 10'],['Speed','Skipping',3,'rounds of 1 min'],['Speed','Shuttle runs',5,'reps'],
+ ['Mobility','Hip openers',2,'min'],['Mobility','Hamstring stretch',2,'min each leg'],['Mobility','Ankle circles',2,'sets of 10 each foot'],["Mobility","World's greatest stretch",5,'each side'],['Mobility','Cat-cow',10,'reps'],['Mobility','Foam roll legs',5,'min']];
+const LINK={'5 m sprints':['5 m sprint',5,1.2],'10 m sprints':['10 m sprint',10,2]};
+const defLib=()=>LIB0.map(([type,name,target,unit])=>({id:uid(),type,name,target,unit}));
+const PRESETS=[{name:'Balanced — 3× a week (2 strength, 1 speed)',days:{1:'Strength',3:'Speed',5:'Strength'}},
+ {name:'Speed focus — 3× a week (2 speed, 1 strength)',days:{1:'Speed',3:'Strength',5:'Speed'}},
+ {name:'Mobility focus — 4× a week (3 mobility, 1 speed)',days:{1:'Mobility',2:'Speed',4:'Mobility',6:'Mobility'}},
+ {name:'All-round — 4× a week',days:{1:'Strength',2:'Mobility',4:'Speed',6:'Strength'}},
+ {name:'Light holiday — 2× a week',days:{2:'Strength',5:'Speed'}},
+ {name:'Build-up — 5× a week',days:{1:'Strength',2:'Speed',3:'Mobility',4:'Strength',6:'Speed'}}];
+const planFor=(S,p,d)=>{const ok=x=>d>=x.from&&d<=x.to;return S.plans.find(x=>x.pid===p.id&&ok(x))||S.plans.find(x=>!x.pid&&ok(x))||null};
+const sessionFor=(S,p,d)=>{const pl=planFor(S,p,d);if(!pl)return null;const type=pl.days[pd(d).getDay()]||null;return{plan:pl,type,items:type?S.lib.filter(x=>x.type===type):[]}};
+function exPct(S,p){const starts=[...S.ex.filter(e=>sees(e,p)).map(e=>e.from),...S.plans.filter(x=>!x.pid||x.pid===p.id).map(x=>x.from)].sort();if(!starts.length)return null;
+  let need=0,got=0,x=starts[0]<addDays(today,-120)?addDays(today,-120):starts[0];
+  for(;x<=today;x=addDays(x,1)){const items=S.ex.filter(e=>sees(e,p)&&x>=e.from&&x<=e.to);const se=sessionFor(S,p,x);if(se)items.push(...se.items);
+    items.forEach(e=>{const l=logOf(S,e.id,p.id,x);if(x===today&&!l)return;need+=e.target;got+=Math.min(l?l.done:0,e.target)})}
+  return need?Math.round(got/need*100):null}
+
+const pinTaken=(pin,except)=>(tm()?.players||[]).some(p=>p.pin===pin&&p.id!==except);
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1900)};
+const scoreSeg=(act,attrs,cur)=>`<span class="seg">${[1,2,3,4,5].map(v=>`<button type="button" class="${cur===v?'on':''}" data-a="${act}" ${attrs} data-v="${v}">${v}</button>`).join('')}</span>`;
+
+/* ---------- sign in ---------- */
+function vLogin(){
+  const m=st.lmode,err=st.err?`<span class="err">${esc(st.err)}</span>`:'';
+  let body='';
+  if(m!=='reg'&&m!=='player')body=`<form id="fCoach" class="stackf"><h3>Coach sign in</h3><label>Team name<input id="cT" autocomplete="off" required></label><label>Team password<input id="cP" type="password" required></label>${err}<button class="b pri">Sign in as coach</button></form>
+    <p class="mut" style="margin-bottom:0">New team? <button class="b lnk" data-a="lmode" data-v="reg">Register a team</button></p>`;
+  if(m==='reg')body=`<form id="fReg" class="stackf"><h3>Register a new team</h3><label>Team name<input id="rT" autocomplete="off" required></label>
+    <label>Activation PIN<input id="rC" autocomplete="off" autocapitalize="characters" required></label>
+    <label>Choose a team password<input id="rP" type="password" minlength="4" required></label><label>Type the password again<input id="rP2" type="password" required></label>${err}
+    <button class="b pri">Create team</button></form><p style="margin-bottom:0"><button class="b lnk" data-a="lmode" data-v="coach">← Back to coach sign in</button></p>`;
+  if(m==='player')body=`<form id="fPlay" class="stackf"><h3>Player sign in</h3><label>Your name<input id="pN" autocomplete="off" required></label><label>Your PIN<input id="pP" inputmode="numeric" maxlength="6" autocomplete="off" required style="font-size:28px;letter-spacing:.3em;text-align:center"></label>${err}<button class="b pri">Open my page</button></form>`;
+  if(false)body=`<form id="fAdmin" class="stackf"><h3>Admin</h3><label>Admin password<input id="aP" type="password" required></label>${err}<button class="b pri">Open admin</button></form><p style="margin-bottom:0"><button class="b lnk" data-a="lmode" data-v="coach">← Back</button></p>`;
+  return `<div class="login"><div class="seg big" style="margin-bottom:12px"><button class="${m!=='player'?'on':''}" data-a="lmode" data-v="coach">Coach</button><button class="${m==='player'?'on':''}" data-a="lmode" data-v="player">Player</button></div>
+  <div class="card">${body}</div>${notSetUp()?'<p class="err" style="text-align:center">Supabase is not connected yet. Paste the URL and key at the top of the script.</p>':''}</div>`;
+}
+/* ---------- coach: team & profile ---------- */
+function vTeam(){
+  const S=tm();
+  if(st.prof&&P(st.prof))return `<button class="b lnk" data-a="back">← All players</button>${profileCoach(P(st.prof))}`;
+  const cards=S.players.map(p=>{const a=attOf(S,p.id),r=avg(lastRate(S,p.id)),dp=exPct(S,p);
+    return `<button class="pcard" data-a="prof" data-id="${p.id}">${bib(p)}<span class="pn"><b>${esc(p.name)}</b><small>${esc(posName(p.pos))}${p.positions.length>1?` · also ${p.positions.slice(1).join(', ')}`:''}</small></span>
+    <span class="minis"><span class="mini"><i>Attendance</i>${a.pct??'–'}%</span><span class="mini"><i>Mindset</i>${r?`<span class="tag ${lvl(r)}">${r.toFixed(1)}</span>`:'–'}</span><span class="mini"><i>Exercises</i>${dp??'–'}%</span></span></button>`}).join('');
+  return `<h2>The squad <span class="mut">(${S.players.length})</span></h2>${cards?`<div class="grid">${cards}</div>`:'<p class="mut">No players yet. Add your first one below.</p>'}
+  <div class="card" style="margin-top:16px"><h3>Add a player</h3><p class="mut">She signs in with her name and PIN. Every PIN must be different.</p>
+  <form class="stackf" id="fAdd"><label>Name<input id="nName" required autocomplete="off"></label>
+  <div class="f2"><label>Main position<select id="nPos">${PK.map(k=>`<option value="${k}">${k} — ${POS[k][1]}</option>`).join('')}</select></label>
+  <label>PIN (4–6 digits)<input id="nPin" inputmode="numeric" maxlength="6" required></label></div>
+  <div><label>Can also play</label>${PK.map(k=>`<label class="ck"><input type="checkbox" name="also" value="${k}">${k}</label>`).join('')}</div><button class="b pri">Add player</button></form></div>${teamSettings(S)}`;
+}
+function profileCoach(p){
+  const S=tm();
+  return headCard(S,p,true)+`<div class="card"><h3>Positions</h3><div class="form"><label>Main position<select data-a="posMain" data-id="${p.id}">${PK.map(k=>`<option value="${k}" ${k===p.pos?'selected':''}>${k} — ${esc(posName(k))}</option>`).join('')}</select></label></div>
+  <p class="mut" style="margin:10px 0 0">Can also play</p>${PK.filter(k=>k!==p.pos).map(k=>`<label class="ck"><input type="checkbox" data-a="posAlso" data-id="${p.id}" value="${k}" ${p.positions.includes(k)?'checked':''}>${k}</label>`).join('')}</div>`
+  +secMind(S,p)+secStats(S,p)+secGoals(S,p,true)+secWork(S,p,true)+secExtra(S,p,false)+secAtt(S,p);
+}
+function headCard(S,p,coach){
+  const a=attOf(S,p.id),lr=lastRate(S,p.id),dp=exPct(S,p);
+  return `<div class="card"><div class="row">${bib(p)}<div class="sp"><h2 style="margin:0">${esc(p.name)}</h2><span class="mut">${esc(posName(p.pos))}${coach?` · PIN ${esc(p.pin)}`:''}</span></div>${coach?`<button class="b" data-a="del" data-id="${p.id}">Remove</button>`:''}</div>
+  <div class="minis" style="margin-top:12px"><span class="mini"><i>Attendance</i>${a.pct??'–'}% <small class="mut">(${a.p}/${a.t})</small></span><span class="mini"><i>Exercises</i>${dp??'–'}%</span><span class="mini"><i>Mindset</i>${lr?avg(lr).toFixed(1)+' / 5':'–'}</span></div></div>`;
+}
+function workItems(S,pid){
+  const own=S.notes.filter(n=>n.pid===pid).map(n=>({...n,src:'Coach'}));
+  const sc=S.trial.sc[pid]||{};
+  const tr=S.trial.crit.filter(c=>sc[c.id]&&sc[c.id].sh&&(sc[c.id].n||tScore(S,pid,c.id))).map(c=>{const a=tScore(S,pid,c.id);return{area:c.name,score:a?Math.round(a*10)/10:null,text:sc[c.id].n,src:'Trials'}});
+  return [...own,...tr];
+}
+function secWork(S,p,coach){
+  const items=workItems(S,p.id).map(n=>`<div class="work"><div class="row"><b class="sp">${esc(n.area)}</b>${n.score?`<span class="tag ${lvl(n.score)}">${n.score} / 5</span>`:''}<span class="tag">${n.src}</span>${coach&&n.id?`<button class="b x" data-a="noteDel" data-id="${n.id}" aria-label="Delete">✕</button>`:''}</div>${n.text?`<p style="margin:4px 0 0">${esc(n.text)}</p>`:''}</div>`).join('');
+  return `<div class="card"><h3>${coach?'Things to work on (she sees these)':'Things to work on'}</h3>${items||'<p class="mut">Nothing yet.</p>'}
+  ${coach?`<form id="fNote" class="stackf" style="margin-top:10px"><div class="f2"><label>Area<input id="wA" placeholder="Area" required></label><label>Score<select id="wS"><option value="">No score</option>${[1,2,3,4,5].map(v=>`<option>${v}</option>`).join('')}</select></label></div>
+  <label>Note for her<textarea id="wT" placeholder="Type a note"></textarea></label><button class="b pri">Add note</button></form>`:''}</div>`;
+}
+function secGoals(S,p,coach){
+  const g=S.goals.filter(x=>x.pid===p.id).map(x=>`<div class="item gi"><label class="ck" style="margin:0"><input type="checkbox" data-a="goalT" data-id="${x.id}" ${x.done?'checked':''}><span class="${x.done?'done':''}">${esc(x.text)}</span></label><span class="tag ${x.by==='coach'?'bl':''}">${x.by==='coach'?'Coach goal':'Own goal'}</span>${coach||x.by==='player'?`<button class="b x" data-a="goalDel" data-id="${x.id}" aria-label="Delete">✕</button>`:'<span></span>'}</div>`).join('');
+  return `<div class="card"><h3>Goals</h3>${g||'<p class="mut">No goals yet.</p>'}<form id="fGoal" class="stackf" style="margin-top:8px"><label>${coach?'Set a goal for her':'Set yourself a goal'}<input id="gT" placeholder="Type a goal" required></label><button class="b pri">Add goal</button></form></div>`;
+}
+function secMind(S,p){
+  const lr=lastRate(S,p.id);
+  const h=lr?CATS.map(([k,n])=>`<div class="row" style="margin:6px 0"><span style="width:7.5em">${n}</span><span class="bar"><i style="width:${(lr[k]||0)*20}%"></i></span><b style="width:2em;text-align:right">${lr[k]||'–'}</b></div>`).join('')+(lr.note?`<p class="mut">Coach: “${esc(lr.note)}”</p>`:''):'<p class="mut">No mindset scores yet.</p>';
+  return `<div class="card"><h3>Mindset & effort <span class="mut" style="font:13px Inter">${lr?'week of '+nice(lr.week):''}</span></h3>${h}</div>`;
+}
+function secStats(S,p){
+  const rows=S.tests.map(t=>{const rs=results(S,p.id,t.id);if(!rs.length)return '';const l=rs[rs.length-1],b=best(t,rs),pr=rs[rs.length-2];
+    let ch='';if(pr){const d=l.val-pr.val,good=t.low?d<0:d>0;ch=d===0?'same':`<span class="${good?'up':'dn'}">${good?'▲ better':'▼ worse'}</span>`}
+    return `<tr><td>${esc(t.name)}${S.shared[t.id]?.[p.id]?' <span class="tag">shared</span>':''}</td><td class="n">${fmt(t,l.val)}</td><td class="n">${fmt(t,b.val)}</td><td class="n">${ch}</td></tr>`}).join('');
+  return `<div class="card"><h3>Fitness stats</h3>${rows?`<div class="scroll"><table><thead><tr><th>Test</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Change</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mut">No results yet.</p>'}</div>`;
+}
+function secAtt(S,p){
+  const days=Object.keys(S.att).sort().reverse().filter(d=>S.att[d][p.id]&&S.att[d][p.id].st);
+  const rows=days.map(d=>{const r=S.att[d][p.id];const c=r.st==='P'?'P':(r.v||'none');
+    return `<tr><td><span class="dot ${c}"></span> ${nice(d)}</td><td>${r.st==='P'?'Present':`Absent — ${esc(r.reason||'no reason given')}`}</td><td class="n">${r.st==='A'?`<span class="tag ${r.v||''}">${VERD[r.v]||'Not judged'}</span>`:''}</td></tr>`}).join('');
+  return `<div class="card"><h3>Attendance</h3><p class="mut"><span class="dot P"></span> present · <span class="dot valid"></span> valid · <span class="dot maybe"></span> unsure · <span class="dot invalid"></span> invalid</p>${rows?`<table><tbody>${rows}</tbody></table>`:'<p class="mut">No practices marked yet.</p>'}</div>`;
+}
+function extraList(S,list,showName){
+  return list.map(x=>`<div class="item"><div class="row"><b class="sp">${showName?esc(first(P(x.pid)?.name||''))+' — ':''}${esc(x.type)}${x.mins?` · ${x.mins} min`:''}</b><span class="mut">${nice(x.date)}</span>${st.mode==='player'?`<button class="b x" data-a="extraDel" data-id="${x.id}" aria-label="Delete">✕</button>`:''}</div>${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.items?`<p class="mut">${esc(x.items).split('\n').join(' · ')}</p>`:''}</div>`).join('');
+}
+function secExtra(S,p,canAdd){
+  const list=S.extra.filter(x=>x.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="card"><h3>Extra training</h3>${canAdd?`<form id="fExtra" class="stackf"><div class="f2"><label>What kind?<select id="xT">${XTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Minutes<input id="xM" type="number" min="0" placeholder="45"></label></div>
+  <label>Date<input type="date" id="xD" value="${today}"></label>
+  <label>Short description<input id="xS" placeholder="What did you do?" required></label><label>Exercises (optional, one per line)<textarea id="xI" placeholder="Optional"></textarea></label><button class="b pri">Log extra training</button></form>`:''}
+  ${extraList(S,list,false)||(canAdd?'':'<p class="mut">Nothing logged yet.</p>')}</div>`;
+}
+
+/* ---------- coach: court map ---------- */
+function ensureMap(S){S.players.forEach(p=>{if(S.map[p.id])return;const[x,y]=SPOTS[p.pos]||[200,400];const k=S.players.filter(q=>q.pos===p.pos).indexOf(p);const side=x<=200?1:-1;const ang=[0,-.9,.9,-1.7,1.7,-2.3,2.3][k%7];S.map[p.id]=[clamp(Math.round(x+side*Math.cos(ang)*95),45,355),clamp(Math.round(y+Math.sin(ang)*72),25,775)]})}
+function courtDyn(S){
+  const sel=st.sel,sp=sel&&sel.t==='pl'?P(sel.id):null;let lines='',pos='',nodes='';
+  S.players.forEach(p=>{const[x,y]=S.map[p.id];p.positions.forEach(k=>{const[sx,sy]=SPOTS[k];const hot=!sel||(sel.t==='pos'&&sel.id===k)||(sel.t==='pl'&&sel.id===p.id);lines+=`<line x1="${x}" y1="${y}" x2="${sx}" y2="${sy}" class="ln ${k===p.pos?'mn':''} ${hot?'':'dim'}"/>`})});
+  PK.forEach(k=>{const[x,y]=SPOTS[k];const hot=!sel||(sel.t==='pos'&&sel.id===k)||(sp&&sp.positions.includes(k));pos+=`<g class="pn ${hot?'':'dim'}" data-ps="${k}"><circle cx="${x}" cy="${y}" r="30"/><text x="${x}" y="${y+7}">${k}</text></g>`});
+  S.players.forEach(p=>{const[x,y]=S.map[p.id];const hot=!sel||(sel.t==='pl'&&sel.id===p.id)||(sel.t==='pos'&&p.positions.includes(sel.id));const n=first(p.name).slice(0,9);nodes+=`<g class="plb ${hot?'':'dim'} ${sp&&sp.id===p.id?'sel':''}" data-pl="${p.id}" transform="translate(${x} ${y})"><rect x="-40" y="-17" width="80" height="34" rx="17"/><text y="5">${esc(n)}</text></g>`});
+  return lines+pos+nodes;
+}
+function mapInfo(S){
+  const sel=st.sel;
+  if(sel&&sel.t==='pos'){const main=S.players.filter(p=>p.pos===sel.id),also=S.players.filter(p=>p.pos!==sel.id&&p.positions.includes(sel.id));
+    return `<h3>${sel.id} — ${esc(posName(sel.id))}</h3><p><b>Main:</b> ${main.map(p=>esc(p.name)).join(', ')||'<span class="mut">nobody</span>'}</p><p style="margin-bottom:0"><b>Can also play:</b> ${also.map(p=>esc(p.name)).join(', ')||'<span class="mut">nobody</span>'}</p>`}
+  if(sel&&sel.t==='pl'){const p=P(sel.id);if(p)return `<h3>${esc(p.name)}</h3><p style="margin-bottom:0">Main: <b>${p.pos}</b>${p.positions.length>1?` · can also play <b>${p.positions.slice(1).join(', ')}</b>`:''}</p><button class="b lnk" data-a="prof" data-id="${p.id}" data-go="team">Open her profile →</button>`}
+  return `<p class="mut" style="margin:0">Tap a position to see who can play it. Tap a player to see her positions. Drag players around to arrange the board.</p>`;
+}
+function vMap(){
+  const S=tm();ensureMap(S);
+  const thin=PK.map(k=>{const n=S.players.filter(p=>p.positions.includes(k)).length;return `<tr><td><b>${k}</b> <span class="mut">${POS[k][1]}</span></td><td>${S.players.filter(p=>p.pos===k).map(p=>esc(first(p.name))).join(', ')||'–'}</td><td>${S.players.filter(p=>p.pos!==k&&p.positions.includes(k)).map(p=>esc(first(p.name))).join(', ')||'–'}</td><td class="n">${n<2?'<span class="tag lo">thin</span>':n}</td></tr>`}).join('');
+  return `<h2>Court map</h2><p class="mut">Solid coral line = main position, dashed = can also play.</p>
+  <div class="card" id="mapInfo">${mapInfo(S)}</div>
+  <div class="courtwrap"><svg class="court" viewBox="0 0 400 800" role="img" aria-label="Netball court with players linked to the positions they can play">
+  <rect class="surf" x="0" y="0" width="400" height="800" rx="14"/><rect class="cl" x="12" y="12" width="376" height="776"/>
+  <line class="cl" x1="12" y1="270" x2="388" y2="270"/><line class="cl" x1="12" y1="530" x2="388" y2="530"/>
+  <path class="cl" d="M78 12 A122 122 0 0 0 322 12"/><path class="cl" d="M78 788 A122 122 0 0 1 322 788"/><circle class="cl" cx="200" cy="400" r="14"/>
+  <g id="dyn">${courtDyn(S)}</g></svg></div>
+  <div class="card" style="margin-top:12px"><h3>Who can play where</h3><div class="scroll"><table><thead><tr><th>Position</th><th>Main</th><th>Can also play</th><th class="n">Total</th></tr></thead><tbody>${thin}</tbody></table></div></div>
+  <button class="b" data-a="mapReset">Tidy the board</button>`;
+}
+
+/* ---------- coach: attendance, fitness, mindset ---------- */
+function vAtt(){
+  const S=tm(),d=st.attDate,day=S.att[d]||{};
+  let pr=0,cnt={valid:0,maybe:0,invalid:0},un=0;
+  S.players.forEach(p=>{const r=day[p.id];if(!r||!r.st)un++;else if(r.st==='P')pr++;else if(r.v)cnt[r.v]++});
+  const rows=S.players.map(p=>{const r=day[p.id]||{};const c=r.st==='P'?'P':r.st==='A'?(r.v||'none'):'';
+    return `<div class="card att ${c}"><div class="row">${bib(p,1)}<b class="sp">${esc(p.name)}</b><span class="seg"><button class="${r.st==='P'?'on':''}" data-a="mark" data-id="${p.id}" data-v="P">Present</button><button class="${r.st==='A'?'on':''}" data-a="mark" data-id="${p.id}" data-v="A">Absent</button></span></div>
+    ${r.st==='A'?`<div class="form" style="margin-top:10px"><label>Reason she gave<input data-a="reason" data-id="${p.id}" value="${esc(r.reason||'')}" placeholder="Reason"></label>
+    <div><label>Is the reason…</label><span class="seg" style="margin-top:4px"><button class="g ${r.v==='valid'?'on':''}" data-a="verd" data-id="${p.id}" data-v="valid">Valid</button><button class="y ${r.v==='maybe'?'on':''}" data-a="verd" data-id="${p.id}" data-v="maybe">Unsure</button><button class="r ${r.v==='invalid'?'on':''}" data-a="verd" data-id="${p.id}" data-v="invalid">Invalid</button></span></div></div>`:''}</div>`}).join('');
+  const past=Object.keys(S.att).sort().reverse().slice(0,8).map(x=>`<button class="b ${x===d?'pri':''}" data-a="adate" data-v="${x}">${nice(x)}</button>`).join('');
+  return `<h2>Practice attendance</h2><div class="f2" style="margin-bottom:10px;align-items:end"><label>Practice date<input type="date" id="attDate" value="${d}"></label><button class="b" data-a="allP">Mark all present</button></div>
+  <div class="chips" data-keep="adates">${past}</div>
+  <div class="sum"><span>Present ${pr}</span><span><span class="dot valid"></span> ${cnt.valid}</span><span><span class="dot maybe"></span> ${cnt.maybe}</span><span><span class="dot invalid"></span> ${cnt.invalid}</span>${un?`<span class="mut">${un} not marked</span>`:''}</div>${rows}`;
+}
+function vStats(){
+  const S=tm();const t=S.tests.find(x=>x.id===st.tid)||S.tests[0];if(!t)return '<p class="mut">No tests.</p>';st.tid=t.id;const sh=S.shared[t.id]||{};
+  const rows=S.players.map(p=>{const rs=results(S,p.id,t.id);return{p,l:rs[rs.length-1],b:best(t,rs),pr:rs[rs.length-2]}})
+   .sort((a,b)=>!a.b?1:!b.b?-1:t.low?a.b.val-b.b.val:b.b.val-a.b.val)
+   .map((x,i)=>{let ch='';if(x.pr){const d=x.l.val-x.pr.val,good=t.low?d<0:d>0;ch=d===0?'same':`<span class="${good?'up':'dn'}">${good?'▲':'▼'} ${fmt(t,+Math.abs(d).toFixed(1))}</span>`}
+     return `<tr><td>${x.b?i+1:''}</td><td><span class="row" style="gap:8px;flex-wrap:nowrap">${bib(x.p,1)}${esc(x.p.name)}</span></td><td class="n">${x.l?fmt(t,x.l.val)+rawNote(t,x.l):'–'}</td><td class="n"><b>${x.b?fmt(t,x.b.val):'–'}</b></td><td class="n">${ch}</td><td class="n">${x.b?`<button class="b ${sh[x.p.id]?'on':''}" data-a="share" data-id="${x.p.id}">${sh[x.p.id]?'Shared':'Share'}</button>`:''}</td></tr>`}).join('');
+  const fv=st.fview||'test';const fseg=`<div class="seg big" style="margin-bottom:12px"><button class="${fv==='test'?'on':''}" data-a="fview" data-v="test">By test</button><button class="${fv==='player'?'on':''}" data-a="fview" data-v="player">By player</button></div>`;
+  if(fv==='player')return '<h2>Fitness stats</h2>'+fseg+fitnessByPlayer(S);
+  return `<h2>Fitness stats</h2>${fseg}<div class="chips" data-keep="tests">${S.tests.map(x=>`<button class="b ${x.id===t.id?'pri':''}" data-a="tid" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="card"><div class="row"><h3 class="sp">${esc(t.name)} <span class="mut" style="font:13px Inter">· ${t.low?'lower is better':'higher is better'}</span></h3><button class="b" data-a="shareAll" data-v="1">Share all</button><button class="b" data-a="shareAll" data-v="0">Hide all</button></div>
+  <p class="mut">“Shared” results show on every player's page in this team. The rest only you can see.</p>
+  <details style="margin-bottom:8px"><summary class="mut" style="cursor:pointer;min-height:32px">Change how this test is measured</summary><div class="f2" style="margin-top:8px;align-items:end"><label>Measured in<select data-a="tEditU">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===t.unit?'selected':''}>${v}</option>`).join('')}</select></label><label>Better is<select data-a="tEditL"><option value="1" ${t.low?'selected':''}>Lower</option><option value="0" ${t.low?'':'selected'}>Higher</option></select></label>${isTime(t)?`<label>Test distance (m)<input data-a="tEditD" type="number" min="1" step="any" value="${t.dist||''}" placeholder="Optional"></label>`:''}</div><button class="b" data-a="tDel" style="margin-top:8px">Delete this test</button></details>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Player</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Change</th><th class="n">Team sees</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="card"><h3>Log a result</h3><form class="stackf" id="fRes"><label>Player<select id="rPl">${S.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+  <div class="f2"><label>Date<input type="date" id="rD" value="${today}"></label><label>Result (${UNITS[t.unit]})<input id="rV" inputmode="decimal" placeholder="${t.unit==='mmss'?'e.g. 4:35':'e.g. 15.2'}" required></label></div>${isTime(t)&&t.dist?`<label>Distance run (m) <small>— if shorter than ${t.dist} m it is scaled to compare</small><input id="rDist" type="number" min="1" step="any" value="${t.dist}"></label>`:''}<button class="b pri">Save result</button></form></div>
+  <div class="card"><h3>Add many tests at once</h3><form class="stackf" id="fBulk"><label>One test per line<textarea id="bT" placeholder="One test per line"></textarea></label>
+  <div class="f2"><label>Measured in<select id="bU">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k==='reps'?'selected':''}>${v}</option>`).join('')}</select></label><label>Better is<select id="bL"><option value="0">Higher</option><option value="1">Lower</option></select></label></div><button class="b pri">Add all</button></form></div>
+  <div class="card"><h3>Add one test</h3><form class="stackf" id="fTest"><label>Test name<input id="tN" placeholder="Name" required></label>
+  <div class="f2"><label>Measured in<select id="tU">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>Better is<select id="tL"><option value="1">Lower (times)</option><option value="0">Higher (reps)</option></select></label></div><button class="b pri">Add test</button></form></div>`;
+}
+function vMind(){
+  const S=tm(),w=st.week;
+  const cards=S.players.map(p=>{const r=S.rate.find(x=>x.pid===p.id&&x.week===w)||{};const a=r.eff?avg(r):null;
+    return `<div class="card"><div class="row">${bib(p,1)}<b class="sp">${esc(p.name)}</b>${a?`<span class="tag ${lvl(a)}">${a.toFixed(1)} / 5</span>`:'<span class="mut">Not scored</span>'}</div>
+    ${CATS.map(([k,n,h])=>`<div class="rate"><span><b>${n}</b><br><small class="mut">${h}</small></span>${scoreSeg('rate',`data-id="${p.id}" data-k="${k}"`,r[k])}</div>`).join('')}
+    <label>Note (optional)<input data-a="rnote" data-id="${p.id}" value="${esc(r.note||'')}" placeholder="Note"></label></div>`}).join('');
+  return `<h2>Mindset & effort</h2><p class="mut">Score each player 1 (poor) to 5 (excellent) for the week. Present but not trying gets low Effort and Focus.</p>
+  <div class="row" style="margin-bottom:12px"><button class="b" data-a="wk" data-v="-7">← Prev</button><b class="sp" style="text-align:center">Week of ${nice(w)}</b><button class="b" data-a="wk" data-v="7">Next →</button></div><div class="grid">${cards}</div>`;
+}
+
+/* ---------- coach: exercises ---------- */
+function vEx(){
+  const S=tm(),view=st.wview||'plans';
+  const top=`<h2>Holiday workouts</h2><div class="seg big" style="margin-bottom:12px">${[['plans','Plans'],['lib','Exercises'],['daily','Daily'],['check','Day view']].map(([k,n])=>`<button class="${view===k?'on':''}" data-a="wview" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const typeOpts=cur=>`<option value="">Rest</option>${S.types.map(t=>`<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('')}`;
+  if(view==='plans'){
+    const card=pl=>{const who=pl.pid?P(pl.pid):null;
+      return `<div class="card"><div class="row"><div class="sp"><h3 style="margin:0">${esc(pl.name)}</h3><span class="tag ${who?'':'bl'}">${who?'Only for '+esc(who.name):'Whole team'}</span></div><button class="b x" data-a="plDel" data-id="${pl.id}">Remove</button></div>
+      <div class="f2" style="margin-top:10px"><label>From<input type="date" data-a="plFrom" data-id="${pl.id}" value="${pl.from}"></label><label>To<input type="date" data-a="plTo" data-id="${pl.id}" value="${pl.to}"></label></div>
+      <div class="wk">${WD.map(([d,n])=>`<label>${n}<select data-a="plDay" data-id="${pl.id}" data-d="${d}">${typeOpts(pl.days[d])}</select></label>`).join('')}</div>
+      <p class="mut" style="margin:8px 0 0">${Object.values(pl.days).filter(Boolean).length} workouts a week · ${S.types.map(t=>{const n=Object.values(pl.days).filter(x=>x===t).length;return n?`${n}× ${esc(t)}`:''}).filter(Boolean).join(', ')||'all rest days'}</p></div>`};
+    const team=S.plans.filter(x=>!x.pid),own=S.plans.filter(x=>x.pid);
+    return top+`<p class="mut">The team plan applies to everyone. A player with her own plan follows hers instead. Each day she only sees that day's workout.</p>
+    ${team.map(card).join('')}${own.length?`<h3 style="margin:16px 0 8px">Players with their own plan</h3>${own.map(card).join('')}`:''}
+    ${!S.plans.length?'<p class="mut">No plan yet. Start one below.</p>':''}
+    <div class="card"><h3>Start a new plan</h3><form id="fPlan" class="stackf"><label>Start from<select id="plP">${PRESETS.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}<option value="-1">Empty plan</option></select></label>
+    <label>Plan name<input id="plN" placeholder="Name"></label>
+    <div class="f2"><label>From<input type="date" id="plF" value="${today}"></label><label>To<input type="date" id="plT" value="${addDays(today,45)}"></label></div>
+    <label>Who is it for?<select id="plW"><option value="">Whole team</option>${S.players.map(p=>`<option value="${p.id}">Only ${esc(p.name)}</option>`).join('')}</select></label>
+    <button class="b pri">Create plan</button></form><p class="mut" style="margin-bottom:0">You can change any day after it's made.</p></div>`;
+  }
+  if(view==='lib'){
+    return top+`<p class="mut">These are the exercises in each type of workout. On a strength day she gets everything in Strength.</p>`+S.types.map(t=>{const items=S.lib.filter(x=>x.type===t);
+      return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">${esc(t)}</h3>${items.length?'':`<button class="b x" data-a="typeDel" data-v="${esc(t)}">Remove type</button>`}</div>
+      ${items.map(x=>`<div class="item row"><span class="sp"><b>${esc(x.name)}</b> <span class="mut">${goalTxt(S,x)}${x.tid?` · saves to ${esc(exTest(S,x)?.name||"")}`:""}</span></span><button class="b x" data-a="libDel" data-id="${x.id}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join('')||'<p class="mut">No exercises yet.</p>'}
+      <details style="margin-top:8px"><summary class="b lnk" style="display:inline-block;cursor:pointer">+ Add exercise to ${esc(t)}</summary><form class="libf stackf" data-t="${esc(t)}" style="margin-top:8px"><label>Exercise<input name="nm" placeholder="Name" required></label>${measureFields(S)}<button class="b">Add to ${esc(t)}</button></form></details></div>`}).join('')+
+      `<div class="card"><h3>Add a workout type</h3><form id="fType" class="stackf"><label>Type name<input id="tyN" placeholder="Name" required></label><button class="b pri">Add type</button></form></div>`;
+  }
+  if(view==='daily'){
+    const list=S.ex.map(e=>`<div class="card"><div class="row"><h3 class="sp" style="margin:0">${esc(e.title)} — ${goalTxt(S,e)} a day</h3><button class="b x" data-a="exdel" data-id="${e.id}">Remove</button></div><p class="mut" style="margin:4px 0 0">For: <b>${esc(audLabel(e))}</b> · ${nice(e.from)} to ${nice(e.to)}</p></div>`).join('');
+    return top+`<p class="mut">Daily challenges show every day on top of the plan, for example 10 push-ups a day.</p>${list||'<p class="mut">No daily challenges yet.</p>'}
+    <div class="card"><h3>Add a daily challenge</h3><form class="stackf" id="fEx"><label>Exercise<input id="eT" placeholder="Name" required></label>
+    ${measureFields(S)}
+    <div class="f2"><label>From<input type="date" id="eF" value="${today}"></label><label>To<input type="date" id="eTo" value="${addDays(today,30)}"></label></div>
+    <label>Who is it for?<select id="eAud"><option value="all">Whole team</option><option value="g">Position groups</option><option value="p">Chosen players</option></select></label>
+    <div id="audG" hidden>${Object.entries(GROUPS).map(([g,ps])=>`<label class="ck"><input type="checkbox" name="eg" value="${esc(g)}">${esc(g)} <span class="mut">${ps.join(', ')}</span></label>`).join('')}<p class="mut" style="margin:6px 0 0">Goes by each player's main position.</p></div>
+    <div id="audP" hidden>${S.players.map(p=>`<label class="ck"><input type="checkbox" name="ep" value="${p.id}">${esc(p.name)} <span class="mut">${p.pos}</span></label>`).join('')}</div>
+    <button class="b pri">Add challenge</button></form></div>`;
+  }
+  const d0=st.ddate;
+  const rows=S.players.map(p=>{const se=sessionFor(S,p,d0),items=[...(se?se.items:[]),...S.ex.filter(e=>sees(e,p)&&d0>=e.from&&d0<=e.to)];
+    const pills=items.map(e=>{const l=logOf(S,e.id,p.id,d0);const c=!l?'':logFull(S,e,l)?'full':'part';return `<span class="pill ${c}">${esc(e.name||e.title)} <b>${l?esc(logTxt(S,e,l)):'–'}</b>${l&&l.why?` <small class="mut">“${esc(l.why)}”</small>`:''}</span>`}).join('');
+    const extraDone=S.logs.filter(l=>l.pid===p.id&&l.date===d0&&!items.some(e=>e.id===l.did)).length;
+    const full=items.filter(e=>logFull(S,e,logOf(S,e.id,p.id,d0))).length;
+    return `<div class="card"><div class="row">${bib(p,1)}<b class="sp">${esc(p.name)}</b><span class="tag ${se&&se.type?'bl':''}">${se&&se.type?esc(se.type):'Rest'}</span><span class="mut">${items.length?`${full}/${items.length} done`:''}</span></div>${pills?`<div style="margin-top:6px">${pills}</div>`:''}${extraDone?`<p class="mut" style="margin:6px 0 0">+ ${extraDone} extra exercise${extraDone>1?'s':''} logged</p>`:''}</div>`}).join('');
+  const recent=S.extra.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  return top+`<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:12px"><button class="b" data-a="dd" data-v="-1" aria-label="Previous day">←</button><label>Showing day<input type="date" id="ddate" value="${d0}"></label><button class="b" data-a="dd" data-v="1" aria-label="Next day">→</button></div>
+  ${rows||'<p class="mut">No players yet.</p>'}<div class="card"><h3>Extra training the players logged</h3>${extraList(S,recent,true)||'<p class="mut">Nothing yet.</p>'}</div>`;
+}
+
+/* ---------- coach: trials ---------- */
+function rotation(S){
+  const ps=S.players.map(p=>{const a=(p.tp&&p.tp[0])||p.positions[0],b=(p.tp&&p.tp[1])||p.positions[1]||p.positions[0];return{p,a,b}});
+  const cnt={};ps.forEach(x=>{const pick=(cnt[x.a]||0)<=(cnt[x.b]||0)?x.a:x.b;x.r=[x.a,x.b,pick];cnt[pick]=(cnt[pick]||0)+1});
+  return ps;
+}
+function roundSheet(R,nT,r){
+  const by={};PK.forEach(k=>by[k]=[]);R.forEach(x=>by[x.r[r]].push(x.p));
+  PK.forEach(k=>{const a=by[k].sort((m,n)=>m.name.localeCompare(n.name));const s=a.length?(r*2)%a.length:0;by[k]=a.slice(s).concat(a.slice(0,s))});
+  const teams=Array.from({length:nT},(_,i)=>PK.map(k=>({k,p:by[k][i]||null})));
+  const subs=PK.flatMap(k=>by[k].slice(nT).map(p=>({k,p})));
+  return{teams,subs};
+}
+const tScore=(S,pid,cid)=>{const v=S.trial.sc[pid]?.[cid];const r=(v&&v.r||[]).filter(x=>x);return r.length?r.reduce((a,b)=>a+b,0)/r.length:null};
+const tCell=(S,pid,cid,r)=>S.trial.sc[pid]?.[cid]?.r?.[r]||null;
+function vTrials(){
+  const S=tm(),R=rotation(S),nT=Math.max(1,Math.ceil(S.players.length/7)),view=st.tview||'score';
+  const top=`<h2>Trials</h2><div class="seg big" style="margin-bottom:12px">${[['score','Score'],['setup','Setup'],['results','Results']].map(([k,n])=>`<button class="${view===k?'on':''}" data-a="tview" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if(!S.players.length)return top+'<p class="mut">Add players on the Team tab first.</p>';
+  if(view==='setup'){
+    const choose=R.map(x=>`<tr><td>${esc(x.p.name)}</td>${[0,1].map(i=>`<td><select data-a="tp" data-i="${i}" data-id="${x.p.id}" aria-label="Choice ${i+1}">${PK.map(k=>`<option ${k===(i?x.b:x.a)?'selected':''}>${k}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+    const rot=R.map(x=>`<tr><td>${esc(first(x.p.name))}</td>${x.r.map(k=>`<td><span class="tag bl">${k}</span></td>`).join('')}</tr>`).join('');
+    const sheets=[0,1,2].map(r=>{const{teams,subs}=roundSheet(R,nT,r);
+      return `<div class="card"><h3>Round ${r+1}</h3><div class="scroll"><table><thead><tr><th>Pos</th>${teams.map((_,i)=>`<th>Team ${i+1}</th>`).join('')}</tr></thead><tbody>${PK.map((k,j)=>`<tr><td><b>${k}</b></td>${teams.map(t=>`<td>${t[j].p?esc(first(t[j].p.name)):'<span class="mut">open</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${subs.length?`<p class="mut" style="margin-bottom:0">Swap in during the round: ${subs.map(x=>`${esc(first(x.p.name))} (${x.k})`).join(', ')}</p>`:''}</div>`}).join('');
+    return top+`<p class="mut">Each girl picks two positions. She plays her first in round 1, her second in round 2, and round 3 goes to whichever keeps the teams most even.</p>
+    <div class="card"><h3>Her two positions</h3><div class="scroll"><table><thead><tr><th>Player</th><th>1st</th><th>2nd</th></tr></thead><tbody>${choose}</tbody></table></div></div>
+    <div class="card"><h3>Who plays what</h3><div class="scroll"><table><thead><tr><th>Player</th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr></thead><tbody>${rot}</tbody></table></div></div>${sheets}
+    <div class="card"><h3>Scoring points</h3><p class="mut">Swap in the points from the real trial sheet. Each is scored out of 5.</p>
+    ${S.trial.crit.map(c=>`<span class="pill">${esc(c.name)} <button class="b x" data-a="critDel" data-v="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button></span>`).join('')}
+    <form id="fCrit" class="stackf" style="margin-top:10px"><label>New scoring point<input id="cN" placeholder="Name" required></label><button class="b pri">Add scoring point</button></form></div>`;
+  }
+  if(view==='results'){
+    const rows=S.players.map(p=>{const v=S.trial.crit.map(c=>tScore(S,p.id,c.id)).filter(x=>x!=null);return{p,n:v.length,a:v.length?v.reduce((x,y)=>x+y,0)/v.length:null}}).sort((a,b)=>(b.a||0)-(a.a||0));
+    return top+`<div class="card"><h3>Overall</h3><p class="mut">Average of every score across all 3 rounds. Tap a name for her full sheet.</p><table><thead><tr><th>Player</th><th class="n">Points scored</th><th class="n">Average</th></tr></thead><tbody>${rows.map(x=>`<tr><td><button class="b lnk" data-a="sheet" data-id="${x.p.id}">${esc(x.p.name)}</button></td><td class="n">${x.n}/${S.trial.crit.length}</td><td class="n">${x.a?`<span class="tag ${lvl(x.a)}">${x.a.toFixed(1)}</span>`:'–'}</td></tr>`).join('')}</tbody></table></div>`+sheetHtml(S);
+  }
+  const r=st.tr||0;if(!st.tc||!S.trial.crit.some(c=>c.id===st.tc))st.tc=S.trial.crit[0]?.id;
+  const crit=S.trial.crit.find(c=>c.id===st.tc);
+  const{teams,subs}=roundSheet(R,nT,r);
+  const row=(k,p)=>{const cur=crit&&tCell(S,p.id,crit.id,r);return `<div class="srow"><span class="tag bl" style="text-align:center">${k}</span><button class="nm" data-a="sheet" data-id="${p.id}">${esc(p.name)}<small>tap for notes</small></button><span class="mseg">${[1,2,3,4,5].map(v=>`<button class="${cur===v?'on':''}" data-a="tsc" data-id="${p.id}" data-v="${v}" aria-label="${esc(first(p.name))} ${v}">${v}</button>`).join('')}</span></div>`};
+  return top+`<div class="tsbar"><div class="seg big">${[0,1,2].map(i=>`<button class="${r===i?'on':''}" data-a="tr" data-v="${i}">Round ${i+1}</button>`).join('')}</div>
+  <div class="chips" data-keep="crit">${S.trial.crit.map(c=>`<button class="b ${c.id===st.tc?'pri':''}" data-a="tc" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div>
+  ${crit?`<p class="mut" style="margin:0 0 10px">Scoring <b>${esc(crit.name)}</b> for round ${r+1}. Tap the same number again to clear it.</p>`:'<p class="mut">Add scoring points under Setup.</p>'}
+  <div class="teams">${teams.map((t,i)=>`<div class="card"><h3>Team ${i+1}</h3>${t.filter(x=>x.p).map(x=>row(x.k,x.p)).join('')||'<p class="mut">Empty</p>'}</div>`).join('')}
+  ${subs.length?`<div class="card"><h3>Swap-ins</h3>${subs.map(x=>row(x.k,x.p)).join('')}</div>`:''}</div>`+sheetHtml(S);
+}
+function sheetHtml(S){
+  const p=st.sheet&&P(st.sheet);if(!p)return '';const sc=S.trial.sc[p.id]||{},R=rotation(S).find(x=>x.p.id===p.id);
+  return `<div class="shade" data-a="sheetClose"></div><div class="sheet" role="dialog" aria-label="Trial sheet for ${esc(p.name)}">
+  <div class="row">${bib(p,1)}<div class="sp"><h3 style="margin:0">${esc(p.name)}</h3><span class="mut">Rounds: ${R.r.join(' → ')}</span></div><button class="b" data-a="sheetClose">Done</button></div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Scoring point</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">Avg</th></tr></thead><tbody>
+  ${S.trial.crit.map(c=>{const a=tScore(S,p.id,c.id);return `<tr><td>${esc(c.name)}</td>${[0,1,2].map(i=>`<td class="n">${tCell(S,p.id,c.id,i)||'–'}</td>`).join('')}<td class="n">${a?`<span class="tag ${lvl(a)}">${a.toFixed(1)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table></div>
+  <h3 style="margin-top:14px">Notes</h3>
+  ${S.trial.crit.map(c=>{const v=sc[c.id]||{};return `<div class="item"><label>${esc(c.name)}<input data-a="tnote" data-id="${p.id}" data-c="${c.id}" value="${esc(v.n||'')}" placeholder="Note"></label><label class="ck"><input type="checkbox" data-a="tsh" data-id="${p.id}" data-c="${c.id}" ${v.sh?'checked':''}>Show on ${esc(first(p.name))}'s page</label></div>`}).join('')}
+  <label style="margin-top:8px">General trial note (only you see this)<textarea data-a="tgen" data-id="${p.id}">${esc(S.trial.gen[p.id]||'')}</textarea></label></div>`;
+}
+
+/* ---------- player home ---------- */
+const exRow=(S,e,p)=>{const l=logOf(S,e.id,p.id,today),tm_=timeEx(S,e);
+  const head=`<div class="row"><b class="sp">${esc(e.name||e.title)}</b><span class="goal">Goal: ${goalTxt(S,e)}</span></div>`;
+  if(l)return `<div class="exr ${logFull(S,e,l)?'ok':'part'}">${head}<p style="margin:6px 0 0">✓ You did <b>${esc(logTxt(S,e,l))}</b>${tm_&&l.dist!==e.dist?` <span class="mut">(≈ ${fmtT(l.secs*e.dist/l.dist)} over ${e.dist} m)</span>`:''}${l.why?` <span class="mut">— “${esc(l.why)}”</span>`:''} <button class="b lnk" data-a="undo" data-id="${e.id}">Change</button></p></div>`;
+  return `<div class="exr">${head}<form class="exf stackf" data-id="${e.id}" style="margin-top:8px;gap:8px">${tm_?
+    `<div class="f2"><label>Distance you ran (m)<input name="dist" type="number" min="1" step="any" value="${e.dist}"></label><label>Your time<input name="t" placeholder="sec or m:ss" required></label></div>`:
+    `<div class="f2"><label>How many did you do?<input name="n" type="number" min="0" required></label><label>Time taken <small>(optional)</small><input name="t" placeholder="m:ss"></label></div><label>If less than ${e.target}, why?<input name="why" placeholder="Reason"></label>`}
+    <button class="b pri">Save</button></form></div>`};
+function vPlayer(){
+  const S=tm(),p=P(st.me),se=sessionFor(S,p,today);
+  const mon=monday(today);
+  const week=Array.from({length:7},(_,i)=>{const d=addDays(mon,i),s=sessionFor(S,p,d);return `<div class="day ${d===today?'now':''}"><b>${pd(d).toLocaleDateString('en-ZA',{weekday:'short'})}</b><span>${s&&s.type?esc(s.type):'Rest'}</span></div>`}).join('');
+  const ch=S.ex.filter(e=>sees(e,p)&&today>=e.from&&today<=e.to);
+  const ot=st.otype&&S.types.includes(st.otype)?st.otype:null;
+  return `<div class="row" style="margin-bottom:4px"><h2 class="sp" style="margin:0">Hi ${esc(first(p.name))}</h2>${bib(p,1)}</div><p class="mut" style="margin-top:4px">${esc(posName(p.pos))}${p.positions.length>1?` · also ${p.positions.slice(1).join(', ')}`:''}</p>
+  <div class="card"><h3>Today · ${se&&se.type?esc(se.type)+' workout':'Rest day'}</h3><p class="mut" style="margin-top:0">${nice(today)}${se?' · '+esc(se.plan.name):''}</p>
+  ${se&&se.items.length?se.items.map(e=>exRow(S,e,p)).join(''):`<p class="mut">${se?'Nothing planned today. Rest, or pick another workout below.':'No holiday plan right now.'}</p>`}
+  ${se?`<div class="week" style="margin-top:12px">${week}</div>`:''}</div>
+  ${ch.length?`<div class="card"><h3>Daily challenges</h3>${ch.map(e=>exRow(S,e,p)).join('')}</div>`:''}
+  <div class="card"><h3>Other workouts</h3><p class="mut" style="margin-top:0">Want to do more? Pick a workout and tick off what you did.</p><div class="chips" data-keep="otype">${S.types.map(t=>`<button class="b ${t===ot?'pri':''}" data-a="otype" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  ${ot?S.lib.filter(x=>x.type===ot).map(e=>exRow(S,e,p)).join('')||'<p class="mut">No exercises in this workout yet.</p>':''}</div>
+  <div class="card"><h3>My progress</h3>${progressList(progressRows(S,p))||'<p class="mut">Keep logging. Once there are two results to compare, your progress shows here.</p>'}</div>
+  ${secExtra(S,p,true)}${secGoals(S,p,false)}${secWork(S,p,false)}${secMind(S,p)}${secStats(S,p)}
+  <div class="card"><h3>Team board</h3><p class="mut">Results coach has shared with the team.</p>${teamBoard(S,p)||'<p class="mut">Nothing shared yet.</p>'}</div>
+  ${secAtt(S,p)}`;
+}
+function teamBoard(S,p){return S.tests.map(t=>{const sh=S.shared[t.id]||{};const rows=S.players.filter(q=>sh[q.id]).map(q=>({q,b:best(t,results(S,q.id,t.id))})).filter(x=>x.b).sort((a,b)=>t.low?a.b.val-b.b.val:b.b.val-a.b.val);
+  if(!rows.length)return '';return `<div class="item"><b>${esc(t.name)}</b>${rows.map((x,i)=>`<div class="row" style="margin-top:4px"><span style="width:1.5em" class="mut">${i+1}</span><span class="sp">${esc(x.q.name)}${x.q.id===p.id?' <span class="tag bl">you</span>':''}</span><b>${fmt(t,x.b.val)}</b></div>`).join('')}</div>`}).join('')}
+function vGoals(){
+  const S=tm();const opts=S.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  if(!S.players.length)return '<h2>Goals & notes</h2><p class="mut">Add players on the Team tab first.</p>';
+  const cards=S.players.map(p=>{const g=S.goals.filter(x=>x.pid===p.id),w=workItems(S,p.id);if(!g.length&&!w.length)return '';
+    return `<div class="card"><div class="row">${bib(p,1)}<b class="sp">${esc(p.name)}</b></div>
+    ${g.map(x=>`<div class="item gi"><label class="ck" style="margin:0"><input type="checkbox" data-a="goalT" data-id="${x.id}" ${x.done?'checked':''}><span class="${x.done?'done':''}">${esc(x.text)}</span></label><span class="tag ${x.by==='coach'?'bl':''}">${x.by==='coach'?'Coach goal':'Own goal'}</span><button class="b x" data-a="goalDel" data-id="${x.id}" aria-label="Delete">✕</button></div>`).join('')}
+    ${w.map(n=>`<div class="work"><div class="row"><b class="sp">${esc(n.area)}</b>${n.score?`<span class="tag ${lvl(n.score)}">${n.score} / 5</span>`:''}<span class="tag">${n.src}</span>${n.id?`<button class="b x" data-a="noteDel" data-id="${n.id}" aria-label="Delete">✕</button>`:''}</div>${n.text?`<p style="margin:4px 0 0">${esc(n.text)}</p>`:''}${n.id?`<div class="row" style="margin-top:6px;gap:6px"><span class="mut">New score:</span><span class="mseg">${[1,2,3,4,5].map(v=>`<button class="${n.score===v?'on':''}" data-a="nsc" data-id="${n.id}" data-v="${v}">${v}</button>`).join('')}</span>${(n.hist||[]).length>1?`<span class="mut">was ${n.hist[0].score}</span>`:''}</div>`:''}</div>`).join('')}</div>`}).join('');
+  return `<h2>Goals & notes</h2><p class="mut">Everything here shows on the player's own page.</p>
+  <div class="card"><h3>Set a goal</h3><form id="fGoalT" class="stackf"><label>Player<select id="gtP">${opts}</select></label><label>Goal<input id="gtT" placeholder="Type the goal" required></label><button class="b pri">Add goal</button></form></div>
+  <div class="card"><h3>Something to work on</h3><form id="fNoteT" class="stackf"><label>Player<select id="ntP">${opts}</select></label><div class="f2"><label>Area<input id="ntA" placeholder="Area" required></label><label>Score<select id="ntS"><option value="">No score</option>${[1,2,3,4,5].map(v=>`<option>${v}</option>`).join('')}</select></label></div><label>Note for her<textarea id="ntT" placeholder="Type a note"></textarea></label><button class="b pri">Add note</button></form></div>
+  ${cards||'<p class="mut">No goals or notes yet.</p>'}`;
+}
+
+function vLogins(){
+  const S=tm();
+  const rows=S.players.map(p=>`<tr><td>${esc(p.name)}<br><small class="mut">${p.pos}</small></td><td><input data-a="pinEdit" data-id="${p.id}" value="${esc(p.pin)}" inputmode="numeric" maxlength="6" aria-label="PIN for ${esc(p.name)}" style="width:7.5em;font-weight:600;letter-spacing:.08em"></td><td class="n"><button class="b copy" data-a="copyPin" data-id="${p.id}">Copy message</button></td></tr>`).join('');
+  return `<h2>Player logins</h2><p class="mut">If a player forgets her PIN, copy her message and send it to her. You can also change a PIN here.</p>
+  <div class="card">${rows?`<div class="scroll"><table><thead><tr><th>Player</th><th>PIN</th><th class="n"></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mut">No players yet.</p>'}</div>
+  <div class="card"><h3>Coach login</h3><p style="margin:0">Team name: <b>${esc(S.name)}</b></p><p class="mut">Players sign in with only their PIN. They choose <b>Player</b> on the sign-in screen.</p></div>`;
+}
+function teamSettings(S){
+  return `<div class="card"><h3>Team settings</h3><div class="row">${S.logo?`<span class="logo" style="border:1px solid var(--line)"><img src="${esc(S.logo)}" alt="Team logo"></span>`:''}<label class="sp">Team logo (picture from your phone)<input type="file" id="logoIn" accept="image/*"></label>${S.logo?'<button class="b" data-a="logoDel">Remove logo</button>':''}</div>
+  <form id="fPass" class="stackf" style="margin-top:12px"><label>Change team password<input id="np" type="password" minlength="4" placeholder="New password" required></label><button class="b">Save password</button></form></div>`;
+}
+const BALL=`<img src="data:image/png;base64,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" alt="Nico Malan crest">`;
+
+const isTime=t=>!!t&&(t.unit==='s'||t.unit==='mmss');
+const parseTime=s=>{s=String(s||'').trim().replace(',','.');if(!s)return null;if(s.includes(':')){const[m,x]=s.split(':').map(Number);return isNaN(m)||isNaN(x)?null:m*60+x}const n=Number(s);return isNaN(n)||n<=0?null:n};
+const fmtT=v=>v==null?'–':v>=60?`${Math.floor(v/60)}:${pad(Math.round(v%60))}`:`${+(+v).toFixed(2)} s`;
+function addResult(S,{pid,tid,date,raw,dist,src}){const t=S.tests.find(x=>x.id===tid);if(!t)return null;const scaled=isTime(t)&&t.dist&&dist&&dist!==t.dist;
+  const r={id:uid(),pid,tid,date,val:scaled?+(raw*t.dist/dist).toFixed(2):raw,raw,dist:dist||null,src:src||'coach'};S.res.push(r);return r.id}
+const rawNote=(t,r)=>r.dist&&t.dist&&r.dist!==t.dist?` <small class="mut">(${fmtT(r.raw)} over ${r.dist} m)</small>`:'';
+const exTest=(S,e)=>e.tid?S.tests.find(t=>t.id===e.tid):null;
+const timeEx=(S,e)=>isTime(exTest(S,e));
+const goalTxt=(S,e)=>timeEx(S,e)?`${e.dist} m in ${fmtT(e.goal)}`:`${e.target} ${esc(e.unit)}`;
+const logFull=(S,e,l)=>{if(!l)return false;if(timeEx(S,e))return !e.goal||!e.dist||(l.secs/l.dist)<=(e.goal/e.dist)+1e-9;return l.done>=e.target};
+const logTxt=(S,e,l)=>timeEx(S,e)?`${fmtT(l.secs)} over ${l.dist} m`:`${l.done}${l.secs?` in ${fmtT(l.secs)}`:''}`;
+/* trend: up = getting better */
+function trend(a,b,low){if(a==null||b==null)return null;if(a===b)return 'same';const ch=(b-a)/Math.abs(a||1);const good=low?-ch:ch;return good>=.02?'up':good<=-.02?'down':'same'}
+const TR={up:['hi','▲ Improving'],same:['md','● Steady'],down:['lo','▼ Going down']};
+function progressRows(S,p){
+  const rows=[],add=(label,from,to,dir,detail)=>{if(dir)rows.push({label,from,to,dir,detail})};
+  const days=Object.keys(S.att).sort().filter(d=>S.att[d][p.id]&&S.att[d][p.id].st);
+  if(days.length>=4){const h=Math.floor(days.length/2),rate=a=>Math.round(a.filter(d=>S.att[d][p.id].st==='P').length/a.length*100),A=rate(days.slice(0,h)),B=rate(days.slice(h));add('Attendance',A+'%',B+'%',trend(A||1,B||0.0001,false)&&(B>A+2?'up':B<A-2?'down':'same'),`earlier ${h} vs latest ${days.length-h} practices`)}
+  const rt=S.rate.filter(r=>r.pid===p.id&&r.eff).sort((a,b)=>a.week.localeCompare(b.week));
+  if(rt.length>=2){const A=avg(rt[rt.length-2]),B=avg(rt[rt.length-1]);add('Mindset & effort',A.toFixed(1),B.toFixed(1),B-A>=.25?'up':A-B>=.25?'down':'same',`week of ${nice(rt[rt.length-2].week)} → ${nice(rt[rt.length-1].week)}`)}
+  S.tests.forEach(t=>{const rs=results(S,p.id,t.id);if(rs.length<2)return;const a=rs[0],b=rs[rs.length-1];const d=b.val-a.val;
+    add(t.name+(isTime(t)&&t.dist&&rs.some(r=>r.dist&&r.dist!==t.dist)?` (per ${t.dist} m)`:''),fmt(t,a.val),fmt(t,b.val),trend(a.val,b.val,t.low),`${d===0?'no change':`${t.low?(d<0?'faster/better':'slower/worse'):(d>0?'more':'less')} by ${fmt(t,+Math.abs(d).toFixed(2))}`} · ${nice(a.date)} → ${nice(b.date)} · ${rs.length} results`)});
+  [...S.lib,...S.ex].forEach(e=>{if(e.tid)return;const ls=S.logs.filter(l=>l.did===e.id&&l.pid===p.id).sort((a,b)=>a.date.localeCompare(b.date));if(ls.length<2)return;
+    const h=Math.floor(ls.length/2),m=a=>a.reduce((s,l)=>s+l.done,0)/a.length,A=m(ls.slice(0,h)),B=m(ls.slice(h));add(e.name||e.title,+A.toFixed(1)+'',+B.toFixed(1)+'',trend(A,B,false),`average per session · goal ${e.target} ${e.unit}`)});
+  S.notes.filter(n=>n.pid===p.id&&(n.hist||[]).length>=2).forEach(n=>{const a=n.hist[0].score,b=n.hist[n.hist.length-1].score;add(n.area,a+'/5',b+'/5',b>a?'up':b<a?'down':'same',b!==a?`${b>a?'up':'down'} ${Math.abs(b-a)} point${Math.abs(b-a)>1?'s':''} since ${nice(n.hist[0].date)}`:'same score')});
+  return rows;
+}
+function progressList(rows){return rows.map(r=>`<div class="prow ${r.dir}"><div class="sp"><b>${esc(r.label)}</b><small>${esc(r.detail)}</small></div><span class="ft">${esc(r.from)} → <b>${esc(r.to)}</b></span><span class="tag ${TR[r.dir][0]}">${TR[r.dir][1]}</span></div>`).join('')}
+function vProg(){
+  const S=tm();if(!S.players.length)return '<h2>Improvements</h2><p class="mut">Add players on the Team tab first.</p>';
+  const all=S.players.map(p=>({p,rows:progressRows(S,p)}));
+  const tot={up:0,same:0,down:0};all.forEach(x=>x.rows.forEach(r=>tot[r.dir]++));
+  const f=st.pf||'all';
+  const cards=all.map(({p,rows})=>{const shown=f==='all'?rows:rows.filter(r=>r.dir===f);if(f!=='all'&&!shown.length)return '';const c={up:0,same:0,down:0};rows.forEach(r=>c[r.dir]++);
+    return `<div class="card"><div class="row">${bib(p,1)}<b class="sp">${esc(p.name)}</b>${c.up?`<span class="tag hi">${c.up} ▲</span>`:''}${c.same?`<span class="tag md">${c.same} ●</span>`:''}${c.down?`<span class="tag lo">${c.down} ▼</span>`:''}</div>${shown.length?progressList(shown):'<p class="mut" style="margin:8px 0 0">Not enough results yet — needs at least two of something to compare.</p>'}</div>`}).join('');
+  return `<h2>Improvements</h2><p class="mut">Compares each player's earlier results with her latest. Green is getting better, yellow is steady, red is going down. Shorter sprints are scaled to the test distance so they can still be compared.</p>
+  <div class="seg big" style="margin-bottom:12px">${[['all','All'],['up',`Better ${tot.up}`],['same',`Steady ${tot.same}`],['down',`Down ${tot.down}`]].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="pf" data-v="${k}">${n}</button>`).join('')}</div>${cards||'<p class="mut">Nothing in this group.</p>'}`;
+}
+function measureFields(S){
+  return `<label>Save results to fitness test<select name="tid" data-a="exTest"><option value="">No, just count it</option>${S.tests.map(t=>`<option value="${t.id}" data-time="${isTime(t)?1:0}" data-dist="${t.dist||''}">${esc(t.name)}</option>`).join('')}</select></label>
+  <div class="f2 cntF"><label>Goal amount<input name="n" type="number" min="1" value="10"></label><label>Unit<input name="u" placeholder="e.g. squats"></label></div>
+  <div class="f2 timeF" hidden><label>Distance (m)<input name="dist" type="number" min="1" step="any"></label><label>Goal time<input name="goal" placeholder="sec or m:ss"></label></div>`;
+}
+function readMeasure(S,f){const tid=f.elements.tid.value||null,t=tid&&S.tests.find(x=>x.id===tid);
+  if(isTime(t)){const dist=+f.elements.dist.value,goal=parseTime(f.elements.goal.value);if(!dist||!goal)return{err:'Fill in the distance and goal time'};return{tid,dist,goal,target:1,unit:'run'}}
+  const n=Math.max(1,+f.elements.n.value||0),u=f.elements.u.value.trim();if(!u)return{err:'Fill in the unit, e.g. squats'};return{tid,target:n,unit:u}}
+function fitnessByPlayer(S){
+  if(!S.players.length)return '<p class="mut">No players yet.</p>';if(!st.fpid||!P(st.fpid))st.fpid=S.players[0].id;const p=P(st.fpid);
+  const rows=S.tests.map(t=>{const rs=results(S,p.id,t.id);if(!rs.length)return '';const a=rs[0],l=rs[rs.length-1],b=best(t,rs),d=trend(a.val,l.val,t.low);
+    return `<tr><td>${esc(t.name)}</td><td class="n">${fmt(t,a.val)}</td><td class="n">${fmt(t,l.val)}${rawNote(t,l)}</td><td class="n"><b>${fmt(t,b.val)}</b></td><td class="n">${rs.length>1&&d?`<span class="tag ${TR[d][0]}">${TR[d][1]}</span>`:'<span class="mut">1 result</span>'}</td></tr>`}).join('');
+  return `<div class="chips" data-keep="fpl">${S.players.map(q=>`<button class="b ${q.id===p.id?'pri':''}" data-a="fpid" data-v="${q.id}">${esc(first(q.name))}</button>`).join('')}</div>
+  <div class="card"><div class="row">${bib(p,1)}<h3 class="sp" style="margin:0">${esc(p.name)}</h3></div>${rows?`<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Test</th><th class="n">First</th><th class="n">Latest</th><th class="n">Best</th><th class="n">Trend</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="mut">No results yet.</p>'}</div>
+  <div class="card"><h3>All her results</h3><p class="mut" style="margin-top:0">Includes what she logged herself in her workouts.</p>${playerHist(S,p)?`<div class="scroll"><table><tbody>${playerHist(S,p)}</tbody></table></div>`:'<p class="mut">Nothing yet.</p>'}</div>`;
+}
+function playerHist(S,p){
+  const list=S.res.filter(r=>r.pid===p.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,25);
+  return list.map(r=>{const t=S.tests.find(x=>x.id===r.tid);if(!t)return '';return `<tr><td>${nice(r.date)}</td><td>${esc(t.name)}</td><td class="n">${fmt(t,r.val)}${rawNote(t,r)}</td><td class="n mut">${r.src==='player'?'by her':'coach'}</td></tr>`}).join('');
+}
+
+/* ====== SUPABASE SETTINGS — paste your own two values here ====== */
+const SUPABASE_URL='https://asrpuikvpzrvxxkziwxe.supabase.co';
+const SUPABASE_KEY='sb_publishable_e0a40ewTs4GNtzekdENeVQ_xWi7fao3';
+/* ================================================================ */
+const SESS='core-netball-session';
+const notSetUp=()=>SUPABASE_URL.startsWith('PASTE')||SUPABASE_KEY.startsWith('PASTE');
+async function rpc(fn,args){
+  if(notSetUp())throw new Error('Supabase URL and key are not filled in yet');
+  const h={'Content-Type':'application/json',apikey:SUPABASE_KEY};if(SUPABASE_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SUPABASE_KEY;
+  let r;try{r=await fetch(SUPABASE_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)})}catch(e){throw new Error('No internet connection')}
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Server error '+r.status));return j;
+}
+let CUR=null;
+const EMPTYP=()=>({logs:[],extra:[],res:[],goals:[],gd:{}});
+function assemble(b){
+  const core=b.core||{};const S=JSON.parse(JSON.stringify(core));S.id=b.id;S.name=b.name;
+  S.players??=[];S.att??={};S.tests??=defTests();S.shared??={};S.rate??=[];S.ex??=[];S.notes??=[];S.map??={};S.trial??={crit:defCrit(),sc:{},gen:{}};S.trial.sc??={};S.trial.gen??={};S.trial.crit??=defCrit();
+  S.res=(core.res||[]).slice();S.goals=(core.goals||[]).slice();S.logs=[];S.extra=[];const gd={};
+  (b.players||[]).forEach(r=>{const d=r.data||{},pid=r.player_id;(d.logs||[]).forEach(l=>S.logs.push({...l,pid}));(d.extra||[]).forEach(x=>S.extra.push({...x,pid}));(d.res||[]).forEach(x=>S.res.push({...x,pid,src:'player'}));(d.goals||[]).forEach(g=>S.goals.push({...g,pid,by:'player'}));Object.assign(gd,d.gd||{})});
+  S.goals.forEach(g=>{if(g.by!=='player'&&gd[g.id])g.done=true});
+  return S;
+}
+function split(S){
+  const core={};for(const k in S){if(['logs','extra','id','name','pass'].includes(k))continue;core[k]=S[k]}
+  core.res=S.res.filter(r=>r.src!=='player');core.goals=S.goals.filter(g=>g.by!=='player').map(g=>({...g}));
+  const p={};S.players.forEach(pl=>p[pl.id]=EMPTYP());const PP=pid=>p[pid]??=EMPTYP();
+  S.logs.forEach(l=>{const{pid,...x}=l;PP(pid).logs.push(x)});
+  S.extra.forEach(e=>{const{pid,...x}=e;PP(pid).extra.push(x)});
+  S.res.filter(r=>r.src==='player').forEach(r=>{const{pid,src,...x}=r;PP(pid).res.push(x)});
+  S.goals.forEach(g=>{if(g.by==='player'){const{pid,by,...x}=g;PP(pid).goals.push(x)}else if(g.done)PP(g.pid).gd[g.id]=true});
+  return{core,p};
+}
+function migrate(S){
+  S.types??=['Strength','Speed','Mobility'];S.lib??=defLib();S.plans??=[];
+  const have=new Set(S.tests.map(x=>x.name.toLowerCase()));BASE_TESTS.forEach(([name,unit,low])=>{if(!have.has(name.toLowerCase()))S.tests.push({id:uid(),name,unit,low:!!low,dist:TEST_DIST[name]||null})});
+  S.tests.forEach(x=>{if(x.dist===undefined)x.dist=TEST_DIST[x.name]||null});
+  S.notes.forEach(n=>{if(!n.hist&&n.score)n.hist=[{date:n.date||today,score:n.score}]});
+  S.lib.forEach(e=>{if(!e.tid&&LINK[e.name]){const x=S.tests.find(q=>q.name===LINK[e.name][0]);if(x){e.tid=x.id;e.dist=LINK[e.name][1];e.goal=LINK[e.name][2];e.target=1;e.unit='run'}}});
+}
+function setBundle(b){
+  const S=assemble(b);const sp=split(S);
+  CUR.S=S;CUR.ver=b.version;CUR.pv={};(b.players||[]).forEach(r=>CUR.pv[r.player_id]=r.version);
+  CUR.last={core:JSON.stringify(sp.core),p:{}};for(const pid in sp.p)CUR.last.p[pid]=JSON.stringify(sp.p[pid]);
+  migrate(S);st.team=b.id;if(CUR.mode==='player')st.me=CUR.pid;
+  if(CUR.mode==='coach')save();
+}
+function startSession(mode,b,secret){CUR={mode,id:b.id,secret,pid:b.player_id||null};setBundle(b);st.mode=mode;st.tab='team';st.err='';try{localStorage.setItem(SESS,JSON.stringify({mode,id:b.id,secret,pid:CUR.pid}))}catch(e){}}
+function endSession(){CUR=null;st.mode=null;st.team=null;st.me=null;try{localStorage.removeItem(SESS)}catch(e){}}
+const fetchBundle=()=>CUR.mode==='coach'?rpc('coach_load',{p_id:CUR.id,p_pass:CUR.secret}):rpc('player_load',{p_team:CUR.id,p_player:CUR.pid,p_pin:CUR.secret});
+let saveT=null,saving=false,dirty=false,syncMsg='';
+function setSync(m){syncMsg=m;const el=document.getElementById('syncbar');if(el){el.textContent=m;el.hidden=!m}}
+const save=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,500)};
+async function flush(){
+  if(!CUR)return;if(saving){saveT=setTimeout(flush,400);return}
+  saving=true;dirty=false;
+  try{const{core,p}=split(CUR.S);const empty=JSON.stringify(EMPTYP());
+    if(CUR.mode==='coach'){
+      const cj=JSON.stringify(core);if(cj!==CUR.last.core){CUR.ver=await rpc('coach_save',{p_id:CUR.id,p_pass:CUR.secret,p_core:core,p_version:CUR.ver});CUR.last.core=cj}
+      for(const pid in p){const pj=JSON.stringify(p[pid]);if(pj!==(CUR.last.p[pid]||empty)){CUR.pv[pid]=await rpc('coach_save_player',{p_id:CUR.id,p_pass:CUR.secret,p_player:pid,p_data:p[pid]});CUR.last.p[pid]=pj}}
+    }else{const me=CUR.pid,pj=JSON.stringify(p[me]||EMPTYP());if(pj!==(CUR.last.p[me]||empty)){CUR.pv[me]=await rpc('player_save',{p_team:CUR.id,p_player:me,p_pin:CUR.secret,p_data:p[me]||EMPTYP(),p_version:CUR.pv[me]||0});CUR.last.p[me]=pj}}
+    setSync('');
+  }catch(e){
+    if(/conflict/i.test(e.message)){toast('Someone else saved at the same time. Reloaded — please check your last change.');try{setBundle(await fetchBundle());render()}catch(x){}}
+    else if(/wrong|not allowed/i.test(e.message)){toast('Your login is no longer valid. Please sign in again.');endSession();render()}
+    else{setSync('Not saved: '+e.message+'. It will try again with your next change.');dirty=true}
+  }finally{saving=false}
+}
+async function poll(){
+  if(!CUR||document.hidden||saving||dirty)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;if(document.querySelector('.sheet')||drag)return;
+  try{const b=await fetchBundle();const same=b.version===CUR.ver&&(b.players||[]).length===Object.keys(CUR.pv).length&&(b.players||[]).every(r=>CUR.pv[r.player_id]===r.version);
+    if(!same&&!dirty&&!saving){setBundle(b);render()}}catch(e){}
+}
+setInterval(poll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+async function boot(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(SESS))}catch(e){}
+  if(!s||notSetUp()){render();return}
+  document.getElementById('main').innerHTML='<p class="mut" style="text-align:center;margin-top:40px">Loading your team…</p>';
+  CUR={mode:s.mode,id:s.id,secret:s.secret,pid:s.pid};
+  try{const b=await fetchBundle();setBundle(b);st.mode=s.mode}catch(e){endSession();st.err=/internet/i.test(e.message)?'No internet connection. Try again.':'Please sign in again.'}
+  render();
+}
+/* ---------- render & events ---------- */
+const TABS=[['team','Team'],['prog','Improvements'],['logins','Logins'],['att','Attendance'],['mind','Mindset'],['ex','Workouts'],['stats','Fitness'],['goals','Goals'],['map','Court map'],['trials','Trials']];
+function render(){
+  const S=st.team&&tm();if(!S){st.mode=null}
+  document.getElementById('sub').textContent=S?`${S.name}${st.mode==='player'&&P(st.me)?' · '+P(st.me).name:' · Coach'}`:'Attendance, fitness, mindset, workouts and trials';
+  document.getElementById('logo').innerHTML=S&&S.logo&&/^data:image\//.test(S.logo)?`<img src="${esc(S.logo)}" alt="">`:BALL;
+  document.getElementById('hdr').innerHTML=st.mode?'<button class="out" data-a="out">Sign out</button>':'';
+  document.getElementById('tabs').innerHTML=st.mode==='coach'?TABS.map(([k,n])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join(''):'';
+  const v=!st.mode?vLogin():st.mode==='player'?vPlayer():{team:vTeam,prog:vProg,logins:vLogins,goals:vGoals,map:vMap,att:vAtt,stats:vStats,mind:vMind,ex:vEx,trials:vTrials}[st.tab]();
+  const keep={};document.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=e.scrollLeft);
+  document.getElementById('main').innerHTML=`<div class="note" id="syncbar" ${syncMsg?'':'hidden'}>${esc(syncMsg)}</div>`+v;
+  document.querySelectorAll('[data-keep]').forEach(e=>{if(keep[e.dataset.keep]!=null)e.scrollLeft=keep[e.dataset.keep];const on=e.querySelector('.pri,.on');if(!on)return;const L=on.offsetLeft,R=L+on.offsetWidth;if(L<e.scrollLeft)e.scrollLeft=L-8;else if(R>e.scrollLeft+e.clientWidth)e.scrollLeft=R-e.clientWidth+8});
+}
+function confirmTap(b,label){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=label;return false}
+
+document.body.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='TEXTAREA')return;
+  const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v,S=st.team&&tm();
+  if(a==='lmode'){st.lmode=v;st.err=''}
+  else if(a==='out'){clearTimeout(saveT);if(dirty)flush();endSession();st.prof=null;st.err='';st.sel=null;st.sheet=null}
+  else if(!S)return;
+  else if(a==='tab'){st.tab=v;st.prof=null}
+  else if(a==='prof'){st.prof=id;if(b.dataset.go)st.tab='team'}
+  else if(a==='back')st.prof=null;
+  else if(a==='del'){if(!confirmTap(b,'Tap again to remove'))return;S.players=S.players.filter(p=>p.id!==id);delete S.map[id];st.prof=null;save();toast('Player removed')}
+  else if(a==='mark'){const day=S.att[st.attDate]??={};const r=day[id]??={};r.st=v;save()}
+  else if(a==='verd'){S.att[st.attDate][id].v=v;save()}
+  else if(a==='allP'){const day=S.att[st.attDate]??={};S.players.forEach(p=>{if(!day[p.id]||!day[p.id].st)day[p.id]={st:'P'}});save();toast('Everyone else marked present')}
+  else if(a==='adate')st.attDate=v;
+  else if(a==='tid')st.tid=v;
+  else if(a==='fview')st.fview=v;
+  else if(a==='fpid')st.fpid=v;
+  else if(a==='pf')st.pf=v;
+  else if(a==='nsc'){const n=S.notes.find(x=>x.id===id);n.hist??=n.score?[{date:n.date||today,score:n.score}]:[];const last=n.hist[n.hist.length-1];if(last&&last.date===today)last.score=+v;else n.hist.push({date:today,score:+v});n.score=+v;save();toast('Score updated')}
+  else if(a==='tDel'){if(!confirmTap(b,'Tap again to delete'))return;S.res=S.res.filter(r=>r.tid!==st.tid);delete S.shared[st.tid];S.tests=S.tests.filter(x=>x.id!==st.tid);st.tid=S.tests[0]?.id;save()}
+  else if(a==='share'){const sh=S.shared[st.tid]??={};sh[id]=!sh[id];save();toast(sh[id]?'Shared with the team':'Hidden from the team')}
+  else if(a==='shareAll'){const sh=S.shared[st.tid]={};if(v==='1')S.players.forEach(p=>{if(results(S,p.id,st.tid).length)sh[p.id]=true});save();toast(v==='1'?'All times shared':'All times hidden')}
+  else if(a==='rate'){let r=S.rate.find(x=>x.pid===id&&x.week===st.week);if(!r){r={pid:id,week:st.week,note:''};S.rate.push(r)}r[b.dataset.k]=+v;save()}
+  else if(a==='wk')st.week=addDays(st.week,+v);
+  else if(a==='dd')st.ddate=addDays(st.ddate,+v);
+  else if(a==='exdel'){if(!confirmTap(b,'Tap again'))return;S.ex=S.ex.filter(x=>x.id!==id);S.logs=S.logs.filter(l=>l.did!==id);save()}
+  else if(a==='undo'){const l=logOf(S,id,st.me,today);if(l&&l.rid)S.res=S.res.filter(r=>r.id!==l.rid);S.logs=S.logs.filter(q=>q!==l);save()}
+  else if(a==='noteDel'){S.notes=S.notes.filter(n=>n.id!==id);save()}
+  else if(a==='goalDel'){S.goals=S.goals.filter(g=>g.id!==id);save()}
+  else if(a==='extraDel'){S.extra=S.extra.filter(x=>x.id!==id);save()}
+  else if(a==='mapReset'){S.map={};st.sel=null;save()}
+  else if(a==='wview')st.wview=v;
+  else if(a==='otype')st.otype=st.otype===v?null:v;
+  else if(a==='plDel'){if(!confirmTap(b,'Tap again'))return;S.plans=S.plans.filter(x=>x.id!==id);save()}
+  else if(a==='libDel'){S.lib=S.lib.filter(x=>x.id!==id);save()}
+  else if(a==='typeDel'){S.types=S.types.filter(x=>x!==v);S.plans.forEach(pl=>{for(const d in pl.days)if(pl.days[d]===v)delete pl.days[d]});save()}
+  else if(a==='tview'){st.tview=v;st.sheet=null}
+  else if(a==='tr')st.tr=+v;
+  else if(a==='tc')st.tc=v;
+  else if(a==='sheet')st.sheet=id;
+  else if(a==='sheetClose')st.sheet=null;
+  else if(a==='tsc'){const s=S.trial.sc[id]??={};const c=s[st.tc]??={};c.r??=[null,null,null];c.r[st.tr]=c.r[st.tr]===+v?null:+v;save()}
+  else if(a==='logoDel'){delete S.logo;save()}
+  else if(a==='copyPin'){const p=P(id);const msg=`Hi ${first(p.name)}, your ${S.name} netball login PIN is ${p.pin}. Open the Netball Team Book, choose Player and type in your PIN.`;
+    (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied — paste it to '+first(p.name)),()=>toast(`Couldn't copy. Her PIN is ${p.pin}`));return}
+  else if(a==='critDel'){S.trial.crit=S.trial.crit.filter(c=>c.id!==v);save()}
+  else return;
+  render();
+});
+document.body.addEventListener('change',e=>{
+  const t=e.target,a=t.dataset.a,S=st.team&&tm();if(!S)return;
+  if(t.id==='attDate'&&t.value){st.attDate=t.value;render()}
+  else if(t.id==='ddate'&&t.value){st.ddate=t.value;render()}
+  else if(t.id==='eAud'){document.getElementById('audG').hidden=t.value!=='g';document.getElementById('audP').hidden=t.value!=='p'}
+  else if(a==='reason'){S.att[st.attDate][t.dataset.id].reason=t.value;save();toast('Reason saved')}
+  else if(a==='rnote'){let r=S.rate.find(x=>x.pid===t.dataset.id&&x.week===st.week);if(!r){r={pid:t.dataset.id,week:st.week};S.rate.push(r)}r.note=t.value;save();toast('Note saved')}
+  else if(a==='posMain'){const p=P(t.dataset.id);p.pos=t.value;p.positions=[t.value,...p.positions.filter(k=>k!==t.value)];delete S.map[p.id];save();render()}
+  else if(a==='posAlso'){const p=P(t.dataset.id);const k=t.value;p.positions=t.checked?[...new Set([...p.positions,k])]:p.positions.filter(x=>x!==k);p.positions=[p.pos,...p.positions.filter(x=>x!==p.pos)];save();toast('Positions updated')}
+  else if(a==='goalT'){const g=S.goals.find(x=>x.id===t.dataset.id);g.done=t.checked;save();render()}
+  else if(a==='tp'){const p=P(t.dataset.id);const R=rotation(S).find(x=>x.p.id===p.id);p.tp=[R.a,R.b];p.tp[+t.dataset.i]=t.value;save();render()}
+  else if(a==='tEditU'||a==='tEditL'){const x=S.tests.find(q=>q.id===st.tid);if(a==='tEditU')x.unit=t.value;else x.low=t.value==='1';save();render()}
+  else if(a==='plFrom'||a==='plTo'||a==='plDay'){const pl=S.plans.find(x=>x.id===t.dataset.id);if(a==='plDay'){if(t.value)pl.days[t.dataset.d]=t.value;else delete pl.days[t.dataset.d]}else if(t.value){pl[a==='plFrom'?'from':'to']=t.value}save();render();toast('Plan updated')}
+  else if(a==='exTest'){const o=t.selectedOptions[0],ti=o&&o.dataset.time==='1',f=t.form;f.querySelector('.timeF').hidden=!ti;f.querySelector('.cntF').hidden=ti;if(ti&&!f.elements.dist.value)f.elements.dist.value=o.dataset.dist||''}
+  else if(a==='tEditD'){const x=S.tests.find(q=>q.id===st.tid);x.dist=+t.value||null;save();toast('Distance saved')}
+  else if(a==='pinEdit'){const p=P(t.dataset.id),pin=t.value.trim();if(!/^\d{4,6}$/.test(pin)){t.value=p.pin;return toast('PIN must be 4 to 6 digits')}if(pinTaken(pin,p.id)){t.value=p.pin;return toast('That PIN is taken')}p.pin=pin;save();toast('PIN changed for '+first(p.name))}
+  else if(t.id==='logoIn'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=Math.min(1,240/Math.max(im.width,im.height));c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.logo=c.toDataURL('image/png');save();render();toast('Logo saved')};im.onerror=()=>toast('Could not read that picture');im.src=fr.result};fr.readAsDataURL(t.files[0])}
+  else if(a==='tnote'||a==='tsh'){const s=S.trial.sc[t.dataset.id]??={};const c=s[t.dataset.c]??={};if(a==='tnote')c.n=t.value;else c.sh=t.checked;save();toast(a==='tsh'?(t.checked?'She can see this now':'Hidden from her'):'Note saved')}
+  else if(a==='tgen'){S.trial.gen[t.dataset.id]=t.value;save();toast('Note saved')}
+});
+document.body.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,g=id=>(document.getElementById(id)?.value||'').trim(),S=st.team&&tm();
+  const busy=(p)=>{const btn=f.querySelector('button');if(btn){btn.disabled=true;btn.textContent='Please wait…'}p.then(()=>{},()=>{}).finally(()=>render())};
+  if(f.id==='fCoach'){busy(rpc('coach_login',{p_name:g('cT'),p_pass:g('cP')}).then(b=>startSession('coach',b,g('cP'))).catch(e=>st.err=e.message));return}
+  else if(f.id==='fReg'){if(g('rP').length<4){st.err='Password needs at least 4 characters.';return render()}if(g('rP')!==g('rP2')){st.err='The two passwords do not match.';return render()}
+    const t=newTeam(g('rT'),'');t.lib.forEach(e=>{if(LINK[e.name]){const x=t.tests.find(q=>q.name===LINK[e.name][0]);if(x){e.tid=x.id;e.dist=LINK[e.name][1];e.goal=LINK[e.name][2];e.target=1;e.unit='run'}}});
+    const core=split({...t,logs:[],extra:[]}).core;delete core.pass;
+    busy(rpc('register_team',{p_name:g('rT'),p_code:g('rC'),p_pass:g('rP'),p_core:core}).then(b=>{startSession('coach',b,g('rP'));toast('Team created — add your players')}).catch(e=>st.err=e.message));return}
+  else if(f.id==='fPlay'){busy(rpc('player_login',{p_name:g('pN'),p_pin:g('pP')}).then(b=>startSession('player',b,g('pP'))).catch(e=>st.err=e.message));return}
+  else if(!S)return;
+  else if(f.id==='fAdd'){const pin=g('nPin');if(!/^\d{4,6}$/.test(pin))return toast('PIN must be 4 to 6 digits');if(pinTaken(pin))return toast('That PIN is taken — pick another');
+    const pos=g('nPos');const also=[...f.querySelectorAll('[name=also]:checked')].map(x=>x.value).filter(k=>k!==pos);S.players.push({id:uid(),name:g('nName'),pos,positions:[pos,...also],pin});save();toast('Player added')}
+  else if(f.id==='fRes'){const t=S.tests.find(x=>x.id===st.tid),val=parse(t,g('rV'));if(val==null)return toast('Enter a number'+(t.unit==='mmss'?' like 4:35':''));addResult(S,{pid:g('rPl'),tid:t.id,date:g('rD')||today,raw:val,dist:isTime(t)&&t.dist?(+g('rDist')||t.dist):null});save();toast('Result saved')}
+  else if(f.id==='fBulk'){const have=new Set(S.tests.map(x=>x.name.toLowerCase()));const names=g('bT').split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase()));if(!names.length)return toast('Nothing new to add');names.forEach(name=>S.tests.push({id:uid(),name,unit:g('bU'),low:g('bL')==='1'}));save();toast(names.length+' tests added')}
+  else if(f.id==='fTest'){const id=uid();S.tests.push({id,name:g('tN'),unit:g('tU'),low:g('tL')==='1'});st.tid=id;save();toast('Test added')}
+  else if(f.id==='fEx'){const from=g('eF')||today,to=g('eTo')||from;if(to<from)return toast('End date is before start');const m=g('eAud');
+    const aud={all:m==='all',groups:m==='g'?[...f.querySelectorAll('[name=eg]:checked')].map(x=>x.value):[],pids:m==='p'?[...f.querySelectorAll('[name=ep]:checked')].map(x=>x.value):[]};
+    if(!aud.all&&!aud.groups.length&&!aud.pids.length)return toast('Pick who it is for');
+    const mm=readMeasure(S,f);if(mm.err)return toast(mm.err);S.ex.push({id:uid(),title:g('eT'),...mm,from,to,aud});save();toast('Exercise loaded')}
+  else if(f.id==='fNote'){S.notes.push({id:uid(),pid:st.prof,area:g('wA'),score:+g('wS')||null,hist:+g('wS')?[{date:today,score:+g('wS')}]:[],text:g('wT'),date:today});save();toast('Note added — she can see it')}
+  else if(f.id==='fGoal'){const pid=st.mode==='player'?st.me:st.prof;S.goals.push({id:uid(),pid,text:g('gT'),by:st.mode==='player'?'player':'coach',done:false});save();toast('Goal added')}
+  else if(f.id==='fExtra'){S.extra.push({id:uid(),pid:st.me,date:g('xD')||today,type:g('xT'),mins:+g('xM')||0,desc:g('xS'),items:g('xI')});save();toast('Extra training logged — nice!')}
+  else if(f.id==='fPass'){const np=g('np');if(np.length<4)return toast('At least 4 characters');rpc('coach_set_password',{p_id:CUR.id,p_pass:CUR.secret,p_new:np}).then(()=>{CUR.secret=np;try{localStorage.setItem(SESS,JSON.stringify({mode:'coach',id:CUR.id,secret:np,pid:null}))}catch(e){}toast('Password changed');f.reset()}).catch(e=>toast(e.message));return}
+  else if(f.id==='fPlan'){const i=+g('plP'),pre=PRESETS[i];const from=g('plF')||today,to=g('plT')||from;if(to<from)return toast('End date is before start');const days={};if(pre)for(const d in pre.days)if(S.types.includes(pre.days[d]))days[d]=pre.days[d];
+    const pid=g('plW')||null;S.plans.push({id:uid(),name:g('plN')||(pre?pre.name.split(' — ')[0]+' plan':'Holiday plan'),from,to,days,pid});save();toast('Plan created')}
+  else if(f.id==='fType'){const n=g('tyN');if(S.types.some(x=>x.toLowerCase()===n.toLowerCase()))return toast('That type exists');S.types.push(n);save();toast('Type added')}
+  else if(f.classList.contains('libf')){const m=readMeasure(S,f);if(m.err)return toast(m.err);S.lib.push({id:uid(),type:f.dataset.t,name:f.elements.nm.value.trim(),...m});save();toast('Exercise added')}
+  else if(f.id==='fGoalT'){S.goals.push({id:uid(),pid:g('gtP'),text:g('gtT'),by:'coach',done:false});save();toast('Goal added')}
+  else if(f.id==='fNoteT'){S.notes.push({id:uid(),pid:g('ntP'),area:g('ntA'),score:+g('ntS')||null,hist:+g('ntS')?[{date:today,score:+g('ntS')}]:[],text:g('ntT'),date:today});save();toast('Note added — she can see it')}
+  else if(f.id==='fCrit'){S.trial.crit.push({id:uid(),name:g('cN')});save();toast('Scoring point added')}
+  else if(f.classList.contains('exf')){const x=S.ex.find(q=>q.id===f.dataset.id)||S.lib.find(q=>q.id===f.dataset.id);if(!x)return;const old=logOf(S,x.id,st.me,today);if(old&&old.rid)S.res=S.res.filter(r=>r.id!==old.rid);S.logs=S.logs.filter(l=>l!==old);
+    if(timeEx(S,x)){const secs=parseTime(f.elements.t.value),dist=+f.elements.dist.value||x.dist;if(!secs)return toast('Type your time, e.g. 9.5 or 1:05');
+      const rid=addResult(S,{pid:st.me,tid:x.tid,date:today,raw:secs,dist,src:'player'});const l={did:x.id,pid:st.me,date:today,done:1,secs,dist,rid,why:''};S.logs.push(l);save();toast(logFull(S,x,l)?'Under your goal — great run!':'Saved — keep chasing that goal')}
+    else{if(f.elements.n.value==='')return toast('How many did you do?');const n=Math.max(0,+f.elements.n.value||0),why=f.elements.why.value.trim(),secs=parseTime(f.elements.t.value);
+      if(n<x.target&&!why)return toast(`Tell coach why you did ${n} and not ${x.target}`);
+      const rid=x.tid?addResult(S,{pid:st.me,tid:x.tid,date:today,raw:n,src:'player'}):null;S.logs.push({did:x.id,pid:st.me,date:today,done:n,secs,why:n<x.target?why:'',rid});save();toast(n>=x.target?'Nice work!':'Logged — thanks for being honest')}}
+  render();
+});
+
+/* court map dragging */
+let drag=null;
+const mainEl=document.getElementById('main');
+mainEl.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-pl],[data-ps]');if(!g||!g.closest('svg.court'))return;drag={id:g.dataset.pl,ps:g.dataset.ps,svg:g.closest('svg'),sx:e.clientX,sy:e.clientY,moved:false};if(drag.id){e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}}});
+mainEl.addEventListener('pointermove',e=>{if(!drag||!drag.id)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;if(!drag.moved)return;
+  const S=tm(),pt=drag.svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(drag.svg.getScreenCTM().inverse());
+  S.map[drag.id]=[clamp(Math.round(q.x),42,358),clamp(Math.round(q.y),20,780)];drag.svg.querySelector('#dyn').innerHTML=courtDyn(S)});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;const S=tm();if(!S)return;
+  if(!d.moved){const sel=d.id?{t:'pl',id:d.id}:{t:'pos',id:d.ps};st.sel=st.sel&&st.sel.t===sel.t&&st.sel.id===sel.id?null:sel}else save();
+  d.svg.querySelector('#dyn').innerHTML=courtDyn(S);const mi=document.getElementById('mapInfo');if(mi)mi.innerHTML=mapInfo(S)};
+mainEl.addEventListener('pointerup',endDrag);mainEl.addEventListener('pointercancel',endDrag);
+
+boot();
+}
+</script>
+</body>
+</html>
